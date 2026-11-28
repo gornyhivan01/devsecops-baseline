@@ -198,6 +198,7 @@ SHA-256-хеш: по базе нельзя восстановить действ
 |---|---|---|
 | POST | `/auth/register` | регистрация, роль по умолчанию `user` |
 | POST | `/auth/login` | вход, выдача access + refresh |
+| POST | `/auth/password/change` | смена пароля по текущему |
 | POST | `/auth/refresh` | ротация refresh-токена |
 | POST | `/auth/logout` | отзыв refresh-токена |
 | GET | `/users/me` | текущий профиль |
@@ -222,6 +223,7 @@ SHA-256-хеш: по базе нельзя восстановить действ
 |---|---|---|---|---|
 | `POST /auth/register` | ✓ (лимит) | ✓ | ✓ | ✓ |
 | `POST /auth/login` | ✓ (лимит) | ✓ | ✓ | ✓ |
+| `POST /auth/password/change` | — | ✓ | ✓ | ✓ |
 | `POST /auth/refresh` | ✓ с refresh | ✓ | ✓ | ✓ |
 | `POST /auth/logout` | — | ✓ | ✓ | ✓ |
 | `GET /users/me` | — | ✓ | ✓ | ✓ |

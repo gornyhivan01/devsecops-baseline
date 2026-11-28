@@ -22,6 +22,8 @@
 | ADR-011 | 2026-11-28 | P1 hardening: blocklist паролей, CSPRNG jti, запрет DEBUG в production | принято |
 | ADR-012 | 2026-11-28 | Data policy: классификация, retention, GDPR-маппинг | принято |
 | ADR-013 | 2026-11-28 | DSR: self-deletion/export и retention refresh/audit | принято |
+| ADR-014 | 2026-11-28 | Password change по текущему; password reset — принятый gap A-07 | принято |
+| ADR-015 | 2026-11-28 | Retention: локальный cron, workflow_dispatch для staging | принято |
 
 ## ADR-001. Стек: FastAPI + async SQLAlchemy 2.0 + PostgreSQL
 
@@ -324,3 +326,40 @@ D-03/D-04. Application-логи приложение не хранит — их 
 `app/services/retention_service.py`, `app/management/retention.py`,
 `tests/test_dsr.py`, `tests/test_retention.py`,
 [data-policy.md](data-policy.md).
+
+## ADR-014. Password change по текущему; reset — принятый gap A-07
+
+**Контекст.** WSTG-ATHN-09 требует проверить смену/сброс пароля. Полный reset
+требует доставки одноразового токена (SMTP/провайдер), которого в проекте нет.
+Возвращать токен в API или писать в логи — небезопасно.
+
+**Решение.** Реализована смена пароля для аутентифицированного пользователя:
+`POST /auth/password/change` с текущим и новым паролем. Новый пароль проходит
+blocklist, refresh-токены отзываются, событие `auth.password_changed` пишется в
+аудит. Полный forgot-password reset не реализован и принят как gap A-07 до
+2026-12-31 (или до появления SMTP).
+
+**Последствия.** V6.2.2/V6.2.3 закрыты. Access-токен после смены пароля остаётся
+валидным до истечения TTL (15 минут); refresh-сессии отзываются сразу. При
+появлении mailer gap A-07 закрывается отдельным PR.
+
+**Ссылки.** `app/api/v1/endpoints/auth.py`, `app/services/auth_service.py`,
+`tests/test_password_change.py`, [risk-register.md](risk-register.md) (A-07).
+
+## ADR-015. Retention: локальный cron, workflow_dispatch для staging
+
+**Контекст.** БД локальная, а GitHub-hosted runner не видит `localhost`.
+Ежедневный `schedule` без доступной БД/секретов давал бы красный workflow.
+
+**Решение.** Для локальной БД очистка запускается cron/systemd на хосте:
+`uv run python -m app.management.retention`. `retention.yml` оставлен для
+ручного запуска против staging/remote DB и требует secrets
+`RETENTION_DATABASE_URL` и `RETENTION_SECRET_KEY`. Расписание `schedule`
+убрано.
+
+**Последствия.** Retention-код и тесты остаются; операционное расписание — на
+хосте. Для staging можно вернуть `schedule` или использовать self-hosted runner.
+Application-логи по-прежнему обслуживаются внешним сборщиком (D-02).
+
+**Ссылки.** `.github/workflows/retention.yml`,
+`app/management/retention.py`, [data-policy.md](data-policy.md).

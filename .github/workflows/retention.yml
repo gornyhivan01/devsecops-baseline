@@ -1,9 +1,8 @@
 name: Retention
 
 on:
-  schedule:
-    # Ежедневно в 03:00 UTC.
-    - cron: "0 3 * * *"
+  # Для локальной БД расписание — cron/systemd на хосте.
+  # Workflow оставлен для ручного запуска против staging/remote DB.
   workflow_dispatch:
 
 permissions:

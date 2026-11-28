@@ -63,6 +63,8 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
   RBAC и изменения пользователя администратором; пароли и токены не пишутся.
 - Пароль при регистрации проверяется по blocklist из 4259 распространённых
   значений (SecLists); короткие и частые пароли отклоняются.
+- Смена пароля — `POST /auth/password/change` (текущий + новый, blocklist,
+  отзыв refresh-токенов); забытый reset — принятый gap A-07.
 - DSR — `GET /users/me/export` (профиль + items) и `DELETE /users/me`
   (подтверждение паролем, каскадное удаление, анонимизация аудита).
 
@@ -322,9 +324,13 @@ docker run --rm -p 8000:8000 \
 | GET | `/metrics` | публичный (ограничение — этап 5) |
 | POST | `/api/v1/auth/register` | публичный (rate limit) |
 | POST | `/api/v1/auth/login` | публичный (rate limit) |
+| POST | `/api/v1/auth/password/change` | аутентифицированный |
 | POST | `/api/v1/auth/refresh` | по refresh-токену |
 | POST | `/api/v1/auth/logout` | access + refresh |
 | GET / PATCH | `/api/v1/users/me` | аутентифицированный |
+| GET | `/api/v1/users/me/export` | аутентифицированный |
+| DELETE | `/api/v1/users/me` | аутентифицированный (пароль) |
+| GET | `/api/v1/users/{user_id}` | аутентифицированный |
 | GET | `/api/v1/users` | `admin` |
 | PATCH | `/api/v1/users/{user_id}` | `admin` |
 | GET | `/api/v1/items` | владелец своих; `admin`/`auditor` — всех |
@@ -353,6 +359,23 @@ uv run alembic downgrade -1         # откат на одну миграцию
 uv run alembic revision -m "..."    # новая миграция
 ```
 
+## Retention
+
+- refresh-токены — expiry + 7 дней;
+- `audit_log` — 180 дней;
+- application-логи — внешний сборщик (30 дней), приложение их не хранит.
+
+Для локальной БД используется cron/systemd на хосте:
+
+```cron
+0 3 * * * cd /home/gornyh/proekt1 && /home/gornyh/.local/bin/uv run python -m app.management.retention >> /tmp/retention.log 2>&1
+```
+
+`retention.yml` оставлен для ручного запуска против staging/remote DB:
+**Actions → Retention → Run workflow**. Нужны secrets `RETENTION_DATABASE_URL`
+и `RETENTION_SECRET_KEY`. GitHub-hosted runner не видит `localhost` — для
+локальной БД используйте cron.
+
 ## Тесты
 
 Быстрый слой (юнит/контракт) — на SQLite (файл) с `NullPool`
@@ -360,7 +383,7 @@ uv run alembic revision -m "..."    # новая миграция
 прогона не требуется.
 
 ```bash
-uv run pytest                       # быстрые тесты (61) + интеграционные пропускаются
+uv run pytest                       # быстрые тесты; интеграционные пропускаются
 uv run pytest -q                    # краткий вывод
 uv run pytest --cov=app             # с покрытием (pytest-cov)
 ```
@@ -396,7 +419,7 @@ uv run mypy app            # строгая проверка типов (strict)
 ├── .github/
 │   ├── workflows/ci.yml          # пайплайн CI (4 задачи)
 │   ├── workflows/security.yml    # SAST/SCA/Trivy/SBOM + release gate
-│   ├── workflows/retention.yml   # ежедневная очистка refresh/audit
+│   ├── workflows/retention.yml   # manual + local cron
 │   ├── CODEOWNERS                # владельцы кода для авто-ревью
 │   ├── ISSUE_TEMPLATE/           # шаблоны issue (bug, feature)
 │   └── pull_request_template.md  # чек-лист Pull Request
@@ -428,7 +451,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   └── main.py                   # сборка приложения, middleware, метрики
 ├── docs/
 │   ├── architecture.md           # C4, ERD, RBAC, ADR
-│   ├── asvs-compliance.md        # 41 требование ASVS 5.0.0
+│   ├── asvs-compliance.md        # 44 требования ASVS 5.0.0
 │   ├── data-policy.md            # классификация, retention, GDPR
 │   ├── decision-log.md           # журнал решений и исключений
 │   ├── manual-security-testing.md # WSTG-отчёт

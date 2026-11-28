@@ -14,7 +14,7 @@ from functools import lru_cache
 
 import jwt
 from fastapi import Request
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import (
@@ -164,6 +164,57 @@ class AuthService:
             request=request,
         )
         return response
+
+    async def change_password(
+        self,
+        user: User,
+        current_password: str,
+        new_password: str,
+        request: Request | None = None,
+    ) -> None:
+        """Меняет пароль после проверки текущего и отзывает refresh-токены."""
+        if not verify_password(current_password, user.hashed_password):
+            await self.audit.record(
+                "auth.password_changed",
+                "failure",
+                actor_id=user.id,
+                target_user_id=user.id,
+                email=user.email,
+                request=request,
+                details={"reason": "invalid_current_password"},
+            )
+            raise InvalidCredentialsError("Invalid current password")
+
+        if current_password == new_password:
+            await self.audit.record(
+                "auth.password_changed",
+                "failure",
+                actor_id=user.id,
+                target_user_id=user.id,
+                email=user.email,
+                request=request,
+                details={"reason": "same_password"},
+            )
+            raise InvalidCredentialsError("New password must differ from current")
+
+        now = datetime.now(timezone.utc)
+        user.hashed_password = hash_password(new_password)
+        result = await self.db.execute(
+            update(RefreshToken)
+            .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=now)
+        )
+        await self.db.commit()
+
+        await self.audit.record(
+            "auth.password_changed",
+            "success",
+            actor_id=user.id,
+            target_user_id=user.id,
+            email=user.email,
+            request=request,
+            details={"refresh_tokens_revoked": int(getattr(result, "rowcount", 0) or 0)},
+        )
 
     async def _issue_pair(self, user: User) -> TokenResponse:
         access_token, _ = create_access_token(str(user.id), user.role)

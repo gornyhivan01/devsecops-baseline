@@ -26,8 +26,8 @@ multi-tenancy. Для неприменимых требований привед
 | ⬜ | Gap — не реализовано, занесено в план |
 | ➖ | N/A — неприменимо, с обоснованием |
 
-**Сводка:** 42 требования; ✅ 31, 🟡 7, ⬜ 2, ➖ 2.
-Полностью выполнено 31 из 40 применимых (78%), с учётом частичных — 38 из 40
+**Сводка:** 44 требования; ✅ 33, 🟡 7, ⬜ 2, ➖ 2.
+Полностью выполнено 33 из 42 применимых (79%), с учётом частичных — 40 из 42
 (95%). Пробелы: V6.4.3 (password reset), V7.3.1 (inactivity timeout).
 
 ## 2. Encoding and Sanitization (V1)
@@ -62,6 +62,8 @@ multi-tenancy. Для неприменимых требований привед
 |---|---|---|---|---|
 | V6.1.1 | 1 | Документация описывает rate limiting и anti-automation против credential stuffing | ✅ | `docs/threat-model.md` (S-1), `docs/architecture.md` (контроли), `app/core/rate_limit.py` |
 | V6.2.1 | 1 | Пароль не короче 8 символов (рекомендуется 15) | ✅ | Минимум 12, максимум 128: `app/schemas/auth.py`; `tests/test_input_validation.py` |
+| V6.2.2 | 1 | Пользователь может сменить пароль | ✅ | `POST /auth/password/change`: `app/api/v1/endpoints/auth.py`; `tests/test_password_change.py` |
+| V6.2.3 | 1 | Смена пароля требует текущий и новый пароль | ✅ | `PasswordChangeRequest` + `AuthService.change_password`: `app/schemas/auth.py`, `app/services/auth_service.py`; `tests/test_password_change.py` |
 | V6.2.4 | 1 | Проверка пароля по набору минимум top-3000 распространённых паролей | ✅ | Blocklist 4259 значений (SecLists top-3000 + длинные NCSC): `app/core/common_passwords.py`, `app/core/data/common_passwords.txt`; `tests/test_common_passwords.py`, `tests/test_input_validation.py` |
 | V6.3.1 | 1 | Контроли против credential stuffing и brute force | ✅ | Rate limit, Argon2id, единый `401`: `app/api/v1/endpoints/auth.py`, `app/services/auth_service.py`; `tests/test_rate_limit.py`, `tests/test_owasp_auth.py` |
 | V6.3.3 | 2 | MFA или комбинация факторов | ➖ | Вне скоупа этапа 1; MFA запланирована на этап 7+. Сейчас один фактор — пароль |

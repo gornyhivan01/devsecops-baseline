@@ -24,11 +24,11 @@ security-заголовки, DSR и аудит. Это **не полный пе�
 
 | Результат | Кол-во |
 |---|---|
-| PASS | 18 |
+| PASS | 19 |
 | GAP | 1 |
 | N/A | 1 |
 | NOTE | 1 |
-| Всего кейсов | 21 |
+| Всего кейсов | 22 |
 | Дополнительно | rate limit: 6-я попытка → `429` |
 
 ## 3. Кейсы WSTG
@@ -41,7 +41,8 @@ security-заголовки, DSR и аудит. Это **не полный пе�
 | WSTG-ATHN-04 | Bypass authentication | Запрос `/users/me` без токена, с `Bearer invalid`, с токеном неактивного пользователя | `401` | `401` во всех случаях; логин неактивного → `403` | ✅ PASS |
 | WSTG-ATHN-06 | Browser cache | Проверка заголовков ответа | `Cache-Control: no-store` | Заголовок присутствует | ✅ PASS |
 | WSTG-ATHN-07 | Weak password policy | Регистрация с `short` и `qwerty123456` | `422` | `422` для обоих | ✅ PASS |
-| WSTG-ATHN-09 | Password reset | `POST /auth/reset` | Функция есть или обоснованный N/A | `404` — функция не реализована | ⬜ GAP |
+| WSTG-ATHN-09 | Password change | `POST /auth/password/change` с текущим и новым паролем | `200`; старый пароль `401`; old refresh `401` | Совпадает; access-токен живёт до TTL | ✅ PASS |
+| WSTG-ATHN-09 | Password reset | `POST /auth/reset` | Функция есть или обоснованный N/A | `404` — не реализовано; gap A-07 принят до 2026-12-31 | ⬜ GAP (accepted) |
 | WSTG-IDNT-04 | Account enumeration | Логин с неверным паролем и неизвестным email | Одинаковый ответ и время | Одинаковый `401`; dummy-verify Argon2id | ✅ PASS |
 | WSTG-AUTHZ-02 | Bypass authorization | `user` → `GET /users` (admin-only) | `403` | `403`, событие `authz.denied` | ✅ PASS |
 | WSTG-AUTHZ-04 | IDOR | Пользователь A читает item пользователя B | `404` | `404` | ✅ PASS |
@@ -73,8 +74,8 @@ security-заголовки, DSR и аудит. Это **не полный пе�
 
 ### GAP / NOTE
 
-1. **Password reset отсутствует** (WSTG-ATHN-09). Это осознанно вне скоупа
-   этапа 1; нужен токен сброса, TTL, одноразовое использование и уведомление.
+1. **Password reset отсутствует** (WSTG-ATHN-09). Это осознанно принятый gap
+   A-07 до появления SMTP/провайдера; смена пароля по текущему реализована.
 2. **Нет lockout**, только rate limit. За reverse-proxy лимит зависит от
    trusted-proxy конфигурации (риск R-04).
 3. **HTTPS и HSTS** зависят от reverse proxy; приложение отдаёт HSTS, но не
@@ -84,12 +85,14 @@ security-заголовки, DSR и аудит. Это **не полный пе�
 6. **PostgreSQL 5432 опубликован в dev-compose**; в production порт должен быть
    закрыт (NetworkPolicy/firewall).
 7. **MFA отсутствует** — вне скоупа, риск R-02.
+8. **Access-токен после смены пароля** действует до истечения TTL (15 минут);
+   refresh-токены отзываются сразу.
 
 ## 5. Рекомендации
 
 | Приоритет | Действие |
 |---|---|
-| P1 | Реализовать password reset с одноразовым токеном и TTL |
+| P1 | — (A-07 принят до 2026-12-31; при появлении SMTP — реализовать reset) |
 | P1 | Настроить trusted-proxy/Redis для rate limit |
 | P2 | Закрыть `/metrics` и PostgreSQL в production |
 | P2 | Добавить last-resort error handler |
