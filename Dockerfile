@@ -16,8 +16,8 @@ ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
     UV_NO_PROGRESS=1
 
-# Бинарник uv прямо из официального образа astral.
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+# Бинарник uv прямо из официального образа astral (тег закреплён по версии).
+COPY --from=ghcr.io/astral-sh/uv:0.13.1 /uv /bin/uv
 
 WORKDIR /app
 
@@ -37,6 +37,14 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"
 
 WORKDIR /app
+
+# Точечное обновление пакета с известной уязвимостью: базовый образ
+# python:3.12-slim содержит libzstd1 1.5.7+dfsg-1, в Debian уже есть
+# исправление +deb13u1 (CVE-2026-124851). Обновляем только этот пакет,
+# чтобы не тянуть в runtime-слой лишние зависимости.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 \
+    && rm -rf /var/lib/apt/lists/*
 
 # Непривилегированный пользователь для запуска (без root-процессов в контейнере).
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin app
