@@ -31,7 +31,7 @@ uv run alembic upgrade head
 1. **Secret leak** — показать finding Gitleaks, удалить файл, показать
    `no leaks found`.
 2. **SCA** — `requests==2.19.1` → 19 уязвимостей; обновить → clean.
-3. **SAST** — `subprocess(..., shell=True)` → B602 Medium; исправить на список
+3. **SAST** — `subprocess(..., shell=True)` → B602 HIGH; исправить на список
    аргументов → gate зелёный.
 4. **Waiver** — fake HIGH → gate fail; waiver с owner/expiry → pass;
    просроченный → fail.
