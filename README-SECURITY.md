@@ -117,8 +117,8 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 2. Четыре демо (secret, SCA, SAST, waiver) проверены локально; сценарии —
    `docs/demo-*.md` — ✅.
 3. Traceability matrix и manual security report (задачи 1.4 и 1.8) — ✅.
-4. Visibility: переключить репозиторий в **private** (C.10, ADR-018) — ручной
-   шаг; текущее состояние public.
+4. Visibility: до сдачи оставить **public** для проверки (ADR-019); после сдачи
+   переключить в **private** (C.10) — ручной шаг.
 5. Runtime-hardening compose: `read_only`, `cap_drop`, `no-new-privileges`.
 6. Закрепить сторонние actions по commit SHA и базовый образ по digest (R-07).
 7. Вынести reusable workflow в отдельный репозиторий (этап 4.1) — после появления

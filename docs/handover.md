@@ -32,7 +32,7 @@
 | Required approvals | **1** (сейчас 0 по ADR-010 — переключить перед handover) |
 | Code Owners review | включить (CODEOWNERS) |
 | Linear history | включить, force-push/delete запрещены |
-| Visibility | **private** по C.10 (сейчас public — переключить; ADR-018) |
+| Visibility | **public до сдачи**, затем **private** (C.10; ADR-019) |
 | Secrets | `RETENTION_DATABASE_URL`, `RETENTION_SECRET_KEY` — только для staging |
 | GHCR package | private по умолчанию; public — только для внешней демонстрации |
 | Security advisories | включены |
@@ -41,9 +41,10 @@
 > недоступен, правило заблокирует изменения. Альтернатива — оставить `0` с
 > задокументированным исключением ADR-010, но это слабее для handover.
 >
-> `private` важно для формального C.10; публичность не требуется для работы
-> сервиса. Публичный portfolio-пример делается отдельным санитизированным
-> зеркалом (ADR-018), а не за счёт канонического репозитория.
+> `private` важно для формального C.10. До сдачи репозиторий остаётся public
+> для проверки и демонстрации (ADR-019), затем переключается в private.
+> Публичный portfolio-пример после сдачи делается отдельным санитизированным
+> зеркалом, а не за счёт канонического репозитория.
 
 ## 3. Runbook
 
@@ -120,14 +121,14 @@ git push origin v0.1.0
 
 - [ ] `main` зелёный: `ruff`, `mypy`, `pytest`, `integration`, `scan`.
 - [ ] Ruleset: все 5 checks обязательны; `approvals=1`; Code Owners.
-- [ ] Visibility переключена в **private** (C.10, ADR-018).
+- [x] Visibility **public до сдачи** (ADR-019).
 - [x] `SECURITY.md` и `CONTRIBUTORS.md` на месте.
 - [ ] `v0.1.0` опубликован, `cosign verify` и `gh attestation verify` проходят.
 - [ ] GHCR pull работает (private — с авторизацией; public — только по решению).
 - [ ] Retention secrets настроены или cron на хосте.
 - [x] Демо проверены, `docs/demo-script.md` актуален.
 - [x] Презентация `docs/presentation.md` готова.
-- [ ] Visibility private зафиксирована (ADR-018), публичное зеркало — отдельно.
+- [ ] После сдачи visibility переключена в **private** (C.10, ADR-019), публичное зеркало — отдельно.
 - [ ] Остаточные риски и gap A-07 приняты владельцем.
 
 ## 7. Контакты
