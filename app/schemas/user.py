@@ -11,6 +11,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.user import UserRole
+from app.schemas.item import ItemRead
 
 _EXAMPLE_USER_ID = "00000000-0000-0000-0000-000000000001"
 _EXAMPLE_EMAIL = "user@example.com"
@@ -79,3 +80,28 @@ class UserUpdate(BaseModel):
         description="Активность учётной записи (только для администратора)",
         examples=[True],
     )
+
+
+class DeleteAccountRequest(BaseModel):
+    """Подтверждение удаления собственного аккаунта."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
+        json_schema_extra={"examples": [{"password": "<current-password>"}]},
+    )
+
+    password: str = Field(
+        min_length=1,
+        max_length=128,
+        description="Текущий пароль для подтверждения удаления",
+        examples=["<current-password>"],
+    )
+
+
+class UserExport(BaseModel):
+    """Экспорт данных пользователя для DSR/portability."""
+
+    user: UserRead = Field(description="Профиль пользователя")
+    items: list[ItemRead] = Field(description="Items пользователя")
+    exported_at: datetime = Field(description="Время экспорта (UTC)")

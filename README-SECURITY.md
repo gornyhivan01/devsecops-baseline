@@ -104,7 +104,7 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 
 ## Что осталось до полного закрытия этапа 4
 
-1. Проверить, что `scan` добавлен в required status checks ruleset `protect-main`.
+1. `scan` добавлен в required status checks ruleset `protect-main` — ✅.
 2. Четыре демо: секрет, SCA, SAST, waiver — PR с падением и исправлением.
 3. Traceability matrix и manual security report (задачи 1.4 и 1.8); threat model
    и architecture уже в `docs/`.
@@ -115,6 +115,8 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
    второго сервиса-потребителя.
 8. Перед handover вернуть `Required approvals = 1` (сейчас 0 на период
    разработки — ADR-010 в [журнале решений](docs/decision-log.md)).
+9. Настроить секреты `RETENTION_DATABASE_URL` и `RETENTION_SECRET_KEY` для
+   `retention.yml`; внешний сбор логов (30 дней) — отдельная инфраструктура.
 
 ## Оговорки
 

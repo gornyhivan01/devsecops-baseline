@@ -154,7 +154,7 @@ Low — остальные комбинации.
 
 | ID | Угроза | P | I | Риск | Контроль | Код и тест |
 |---|---|---|---|---|---|---|
-| R-1 | Нет доказательств действий администратора (смена роли, деактивация) | Medium | Medium | Medium | `audit_log` + structlog: события auth/admin с actor, target, IP | `app/services/audit_service.py`, `app/api/v1/endpoints/users.py`; `tests/test_audit.py` |
+| R-1 | Нет доказательств действий администратора (смена роли, деактивация) | Medium | Medium | Medium | `audit_log` + structlog: события auth/admin/DSR с actor, target, IP | `app/services/audit_service.py`, `app/api/v1/endpoints/users.py`; `tests/test_audit.py`, `tests/test_dsr.py` |
 | R-2 | Инцидент не замечают: нет scraping, дашбордов и алертов | Medium | Medium | Medium | события аудита, `/metrics`, `/health/*`; SIEM/алертов нет | `app/services/audit_service.py`, `app/main.py`; `tests/test_audit.py`, `tests/test_metrics.py` |
 
 ### 6.4 Information Disclosure (раскрытие информации)
@@ -181,7 +181,7 @@ Low — остальные комбинации.
 | ID | Угроза | P | I | Риск | Контроль | Код и тест |
 |---|---|---|---|---|---|---|
 | E-1 | Обход RBAC и получение admin-функций | Low | High | Medium | `require_roles`, роль из БД, default `user`, admin-only ручки | `app/api/deps.py`, `app/api/v1/endpoints/users.py`; `tests/test_owasp_rbac.py` |
-| E-2 | Деактивированный пользователь продолжает работать по access-токену | Low | Medium | Low | `is_active` проверяется на каждом запросе; TTL access — 15 минут | `app/api/deps.py`, `app/services/auth_service.py`; `tests/test_owasp_auth.py` |
+| E-2 | Деактивированный пользователь продолжает работать по access-токену | Low | Medium | Low | `is_active` проверяется на каждом запросе; TTL access — 15 минут | `app/api/deps.py`, `app/services/auth_service.py`; `tests/test_owasp_auth.py`, `tests/test_dsr.py` |
 | E-3 | Компрометация admin-аккаунта | Medium | High | **High** | Argon2id, rate limit, аудит admin-действий; MFA отсутствует | `app/core/security.py`, `app/core/rate_limit.py`, `app/services/audit_service.py`; частично `tests/test_owasp_auth.py`, `tests/test_audit.py` |
 
 ### 6.7 Supply Chain

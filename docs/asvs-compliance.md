@@ -122,7 +122,7 @@ multi-tenancy. Для неприменимых требований привед
 | V14.1.2 | 2 | Для уровней защиты определены требования | ✅ | `docs/data-policy.md`, разделы 5–9: retention, доступ, меры защиты |
 | V14.2.2 | 2 | Чувствительные данные не кэшируются серверными компонентами | ✅ | `Cache-Control: no-store` на всех ответах; серверного кэша нет: `app/core/security_headers.py`; `tests/test_security_headers.py` |
 | V14.2.6 | 3 | Возвращается минимум чувствительных данных | ✅ | Пароль и хеш не попадают в ответы; список пользователей — только admin: `app/schemas/user.py`, `app/api/v1/endpoints/users.py`; `tests/test_owasp_auth.py`, `tests/test_owasp_rbac.py` |
-| V14.2.7 | 3 | Retention-классификация и автоматическое удаление устаревших данных | 🟡 | Политика и сроки описаны в `docs/data-policy.md`; автоматического планировщика для audit/refresh/логов нет — риск D-02 |
+| V14.2.7 | 3 | Retention-классификация и автоматическое удаление устаревших данных | 🟡 | Политика и сроки — `docs/data-policy.md`; БД очищается `RetentionService` + `retention.yml`, внешние логи пока не собираются (D-02) |
 
 ## 13. Secure Coding and Architecture (V15)
 

@@ -47,7 +47,7 @@
 | D-2 Большой payload / дорогой Argon2 | V2.4.1, V2.2.1 | Лимиты Pydantic, 5/min, Argon2 64 MiB | `tests/test_input_validation.py`, `tests/test_rate_limit.py` | 🟡 |
 | D-3 Исчерпание соединений БД | V16.5.1 | `pool_pre_ping`, readiness, закрытие сессии | `tests/test_health.py`, `tests/test_db_session.py` | 🟡 |
 | E-1 Обход RBAC | V8.2.1, V8.3.2 | `require_roles`, роль из БД | `tests/test_owasp_rbac.py` | ✅ |
-| E-2 Access-токен деактивированного | V7.4.2, V8.3.2 | `is_active` на каждом запросе | `tests/test_owasp_auth.py::test_deactivated_user_access_token_rejected` | ✅ |
+| E-2 Access-токен деактивированного | V7.4.2, V8.3.2 | `is_active` на каждом запросе; удаление аккаунта | `tests/test_owasp_auth.py::test_deactivated_user_access_token_rejected`, `tests/test_dsr.py` | ✅ |
 | E-3 Компрометация admin-аккаунта | V6.3.1, V6.3.3 | Argon2id, rate limit; MFA/аудита нет | `tests/test_owasp_auth.py` | 🟡 |
 | SC-1 Уязвимая/вредоносная зависимость | V15.1.2 | `uv.lock`, pip-audit, SBOM, gate | `tests/test_release_gate.py` | ✅ |
 | SC-2 Подмена CI-action/образа | V15.1.2 | Версии actions и `uv 0.13.1`; SHA/digest — этап 6 | — (процесс) | ⬜ |

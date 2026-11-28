@@ -1,0 +1,37 @@
+name: Retention
+
+on:
+  schedule:
+    # Ежедневно в 03:00 UTC.
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.1"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen --no-dev
+      - name: Check retention secrets
+        env:
+          DATABASE_URL: ${{ secrets.RETENTION_DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.RETENTION_SECRET_KEY }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$SECRET_KEY" ]; then
+            echo "Set RETENTION_DATABASE_URL and RETENTION_SECRET_KEY repository secrets"
+            exit 1
+          fi
+      - name: Purge expired data
+        env:
+          DATABASE_URL: ${{ secrets.RETENTION_DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.RETENTION_SECRET_KEY }}
+        run: uv run python -m app.management.retention

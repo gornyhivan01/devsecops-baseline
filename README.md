@@ -63,6 +63,8 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
   RBAC и изменения пользователя администратором; пароли и токены не пишутся.
 - Пароль при регистрации проверяется по blocklist из 4259 распространённых
   значений (SecLists); короткие и частые пароли отклоняются.
+- DSR — `GET /users/me/export` (профиль + items) и `DELETE /users/me`
+  (подтверждение паролем, каскадное удаление, анонимизация аудита).
 
 **Конфигурация и наблюдаемость.**
 
@@ -394,6 +396,7 @@ uv run mypy app            # строгая проверка типов (strict)
 ├── .github/
 │   ├── workflows/ci.yml          # пайплайн CI (4 задачи)
 │   ├── workflows/security.yml    # SAST/SCA/Trivy/SBOM + release gate
+│   ├── workflows/retention.yml   # ежедневная очистка refresh/audit
 │   ├── CODEOWNERS                # владельцы кода для авто-ревью
 │   ├── ISSUE_TEMPLATE/           # шаблоны issue (bug, feature)
 │   └── pull_request_template.md  # чек-лист Pull Request
@@ -420,7 +423,8 @@ uv run mypy app            # строгая проверка типов (strict)
 │   │   └── session.py            # async engine и sessionmaker (ленивые)
 │   ├── models/                   # User, RefreshToken, Item, AuditLog
 │   ├── schemas/                  # Pydantic v2 (extra="forbid", валидация)
-│   ├── services/                 # AuthService, AuditService, исключения
+│   ├── services/                 # AuthService, AuditService, RetentionService
+│   ├── management/retention.py   # CLI очистки refresh/audit
 │   └── main.py                   # сборка приложения, middleware, метрики
 ├── docs/
 │   ├── architecture.md           # C4, ERD, RBAC, ADR

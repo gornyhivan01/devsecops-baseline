@@ -201,7 +201,9 @@ SHA-256-хеш: по базе нельзя восстановить действ
 | POST | `/auth/refresh` | ротация refresh-токена |
 | POST | `/auth/logout` | отзыв refresh-токена |
 | GET | `/users/me` | текущий профиль |
+| GET | `/users/me/export` | экспорт профиля и items (DSR) |
 | PATCH | `/users/me` | изменение своего `full_name` |
+| DELETE | `/users/me` | удаление аккаунта (подтверждение паролем) |
 | GET | `/users` | список пользователей (admin) |
 | PATCH | `/users/{user_id}` | роль/активность/имя (admin) |
 | GET | `/items` | свои items; admin/auditor — все |
@@ -223,7 +225,9 @@ SHA-256-хеш: по базе нельзя восстановить действ
 | `POST /auth/refresh` | ✓ с refresh | ✓ | ✓ | ✓ |
 | `POST /auth/logout` | — | ✓ | ✓ | ✓ |
 | `GET /users/me` | — | ✓ | ✓ | ✓ |
+| `GET /users/me/export` | — | ✓ | ✓ | ✓ |
 | `PATCH /users/me` | — | ✓ (только имя) | ✓ (только имя) | ✓ (только имя) |
+| `DELETE /users/me` | — | ✓ (свой аккаунт) | ✓ (свой аккаунт) | ✓ (свой аккаунт) |
 | `GET /users` | — | — | — | ✓ |
 | `PATCH /users/{id}` | — | — | — | ✓ |
 | `GET /items` | — | свои | все | все |
