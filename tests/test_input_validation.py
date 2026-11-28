@@ -39,7 +39,11 @@ async def test_register_rejects_common_password(client: AsyncClient) -> None:
     """Распространённый пароль отклоняется, даже если длина достаточная."""
     response = await client.post(
         "/api/v1/auth/register",
-        json={"email": "common@example.com", "full_name": "Common", "password": "qwerty123456"},
+        json={
+            "email": "common@example.com",
+            "full_name": "Common",
+            "password": "qwerty123456",  # gitleaks:allow — синтетический пароль
+        },
     )
 
     assert response.status_code == 422

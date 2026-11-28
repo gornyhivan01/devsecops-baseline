@@ -51,9 +51,11 @@ jobs:
       - name: IaC Checkov
         run: checkov -f Dockerfile --framework dockerfile -o json > reports/checkov.json || true
       - name: Secret scan Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: gitleaks.toml
+          GITLEAKS_ENABLE_COMMENTS: "false"
       - name: Docker build
         run: docker build --pull -t baseline:${{ github.sha }} .
       - name: Container scan Trivy
