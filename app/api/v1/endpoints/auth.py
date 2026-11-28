@@ -49,7 +49,7 @@ async def register(
     """Создаёт пользователя с ролью по умолчанию (``user``)."""
     service = AuthService(db)
     try:
-        user = await service.register(data)
+        user = await service.register(data, request=request)
     except EmailAlreadyExistsError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     return UserRead.model_validate(user)
@@ -69,7 +69,7 @@ async def login(
     """Проверяет учётные данные и выдаёт пару access + refresh токенов."""
     service = AuthService(db)
     try:
-        return await service.login(data.email, data.password)
+        return await service.login(data.email, data.password, request=request)
     except InvalidCredentialsError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -87,11 +87,11 @@ async def login(
     description="Обменивает валидный refresh-токен на новую пару (старый отзывается).",
     responses=merge(UNAUTHORIZED, VALIDATION),
 )
-async def refresh(data: RefreshRequest, db: DbSession) -> TokenResponse:
+async def refresh(data: RefreshRequest, db: DbSession, request: Request) -> TokenResponse:
     """Обмен валидного refresh-токена на новую пару (старый отзывается)."""
     service = AuthService(db)
     try:
-        return await service.refresh(data.refresh_token)
+        return await service.refresh(data.refresh_token, request=request)
     except (InvalidCredentialsError, InactiveUserError) as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
 
@@ -107,8 +107,9 @@ async def logout(
     data: RefreshRequest,
     db: DbSession,
     current_user: CurrentUser,
+    request: Request,
 ) -> Message:
     """Отзывает refresh-токен; access-токен остаётся короткоживущим."""
     service = AuthService(db)
-    await service.logout(data.refresh_token)
+    await service.logout(data.refresh_token, request=request)
     return Message(detail="Logged out")

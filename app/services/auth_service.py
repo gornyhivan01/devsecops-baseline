@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 
 import jwt
+from fastapi import Request
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,6 +27,7 @@ from app.core.security import (
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.schemas.auth import RegisterRequest, TokenResponse
+from app.services.audit_service import AuditService
 from app.services.exceptions import (
     EmailAlreadyExistsError,
     InactiveUserError,
@@ -78,13 +80,21 @@ class AuthService:
 
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
+        self.audit = AuditService(db)
 
     async def _get_user_by_email(self, email: str) -> User | None:
         result = await self.db.execute(select(User).where(User.email == email))
         return result.scalar_one_or_none()
 
-    async def register(self, data: RegisterRequest) -> User:
+    async def register(self, data: RegisterRequest, request: Request | None = None) -> User:
         if await self._get_user_by_email(data.email) is not None:
+            await self.audit.record(
+                "auth.register",
+                "failure",
+                email=data.email,
+                request=request,
+                details={"reason": "email_exists"},
+            )
             raise EmailAlreadyExistsError("Email already registered")
 
         user = User(
@@ -95,21 +105,65 @@ class AuthService:
         self.db.add(user)
         await self.db.commit()
         await self.db.refresh(user)
+        await self.audit.record(
+            "auth.register",
+            "success",
+            actor_id=user.id,
+            target_user_id=user.id,
+            email=user.email,
+            request=request,
+        )
         return user
 
-    async def login(self, email: str, password: str) -> TokenResponse:
+    async def login(
+        self, email: str, password: str, request: Request | None = None
+    ) -> TokenResponse:
         user = await self._get_user_by_email(email)
         if user is None:
             # Выполняем проверку против dummy-хеша, чтобы время ответа для
             # неизвестного email не отличалось от неверного пароля.
             verify_password(password, _dummy_password_hash())
+            await self.audit.record(
+                "auth.login",
+                "failure",
+                email=email,
+                request=request,
+                details={"reason": "unknown_email"},
+            )
             raise InvalidCredentialsError("Invalid email or password")
         if not verify_password(password, user.hashed_password):
+            await self.audit.record(
+                "auth.login",
+                "failure",
+                actor_id=user.id,
+                target_user_id=user.id,
+                email=user.email,
+                request=request,
+                details={"reason": "invalid_password"},
+            )
             raise InvalidCredentialsError("Invalid email or password")
         if not user.is_active:
+            await self.audit.record(
+                "auth.login",
+                "failure",
+                actor_id=user.id,
+                target_user_id=user.id,
+                email=user.email,
+                request=request,
+                details={"reason": "inactive_user"},
+            )
             raise InactiveUserError("User is inactive")
 
-        return await self._issue_pair(user)
+        response = await self._issue_pair(user)
+        await self.audit.record(
+            "auth.login",
+            "success",
+            actor_id=user.id,
+            target_user_id=user.id,
+            email=user.email,
+            request=request,
+        )
+        return response
 
     async def _issue_pair(self, user: User) -> TokenResponse:
         access_token, _ = create_access_token(str(user.id), user.role)
@@ -132,14 +186,26 @@ class AuthService:
             expires_in=_expires_in(),
         )
 
-    async def refresh(self, refresh_token: str) -> TokenResponse:
+    async def refresh(self, refresh_token: str, request: Request | None = None) -> TokenResponse:
         """Ротация refresh-токена: старый отзывается, выпускается новая пара."""
         try:
             claims = decode_token(refresh_token)
         except jwt.InvalidTokenError as exc:
+            await self.audit.record(
+                "auth.refresh",
+                "failure",
+                request=request,
+                details={"reason": "invalid_token"},
+            )
             raise InvalidCredentialsError("Invalid refresh token") from exc
 
         if claims.get("type") != "refresh":
+            await self.audit.record(
+                "auth.refresh",
+                "failure",
+                request=request,
+                details={"reason": "wrong_token_type"},
+            )
             raise InvalidCredentialsError("Token is not a refresh token")
 
         result = await self.db.execute(
@@ -154,10 +220,27 @@ class AuthService:
             or record.token_hash != hash_refresh_token(refresh_token)
             or _as_aware_utc(record.expires_at) <= now
         ):
+            await self.audit.record(
+                "auth.refresh",
+                "failure",
+                actor_id=record.user_id if record is not None else None,
+                target_user_id=record.user_id if record is not None else None,
+                request=request,
+                details={"reason": "invalid_or_expired"},
+            )
             raise InvalidCredentialsError("Refresh token is invalid or expired")
 
         user = await self.db.get(User, record.user_id)
         if user is None or not user.is_active:
+            await self.audit.record(
+                "auth.refresh",
+                "failure",
+                actor_id=record.user_id,
+                target_user_id=record.user_id,
+                email=user.email if user is not None else None,
+                request=request,
+                details={"reason": "inactive_user"},
+            )
             raise InactiveUserError("User is inactive")
 
         access_token, _ = create_access_token(str(user.id), user.role)
@@ -177,6 +260,14 @@ class AuthService:
             )
         )
         await self.db.commit()
+        await self.audit.record(
+            "auth.refresh",
+            "success",
+            actor_id=user.id,
+            target_user_id=user.id,
+            email=user.email,
+            request=request,
+        )
 
         return TokenResponse(
             access_token=access_token,
@@ -185,7 +276,7 @@ class AuthService:
             expires_in=_expires_in(),
         )
 
-    async def logout(self, refresh_token: str) -> None:
+    async def logout(self, refresh_token: str, request: Request | None = None) -> None:
         """Отзывает refresh-токен (идемпотентно)."""
         try:
             claims = decode_token(refresh_token)
@@ -202,6 +293,14 @@ class AuthService:
         if record is not None and record.revoked_at is None:
             record.revoked_at = datetime.now(timezone.utc)
             await self.db.commit()
+            await self.audit.record(
+                "auth.logout",
+                "success",
+                actor_id=record.user_id,
+                target_user_id=record.user_id,
+                request=request,
+                details={"jti": claims["jti"]},
+            )
 
     async def purge_expired_tokens(self, user_id: uuid.UUID) -> None:
         """Удаляет истёкшие записи refresh-токенов пользователя (гигиена БД)."""

@@ -49,6 +49,7 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
 | `users` | `id` (UUID), `email` (unique), `full_name`, `hashed_password`, `role`, `is_active`, `created_at`, `updated_at` | пользователи и их роли (`admin` / `user` / `auditor`) |
 | `items` | `id` (UUID), `owner_id` → `users.id` (`ON DELETE CASCADE`), `title`, `description`, `created_at`, `updated_at` | пользовательский ресурс с контролем владения |
 | `refresh_tokens` | `id`, `user_id` → `users.id` (`ON DELETE CASCADE`), `jti`, `token_hash` (SHA-256), `expires_at`, `revoked_at`, `replaced_by_jti` | refresh-сессии с ротацией и отзывом |
+| `audit_log` | `event`, `outcome`, `actor_id`, `target_user_id`, `email`, `ip_address`, `user_agent`, `details` | аудит auth/authz/admin-событий |
 
 **Аутентификация и авторизация.**
 
@@ -58,6 +59,8 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
 - RBAC — зависимость `require_roles(...)` ограничивает эндпоинт по ролям,
   объектный уровень контролируется владением; чужой объект возвращает **404**
   (анти-энумерация, OWASP A01).
+- Аудит — `audit_log` + structlog: регистрация, вход, refresh, logout, отказы
+  RBAC и изменения пользователя администратором; пароли и токены не пишутся.
 
 **Конфигурация и наблюдаемость.**
 
@@ -394,7 +397,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   └── pull_request_template.md  # чек-лист Pull Request
 ├── alembic/
 │   ├── env.py                    # асинхронное окружение миграций
-│   └── versions/                 # миграции (0001_initial)
+│   └── versions/                 # миграции (0001_initial, 0002_audit_log)
 ├── app/
 │   ├── api/
 │   │   ├── deps.py               # зависимости: сессия БД, текущий пользователь, RBAC
@@ -412,14 +415,15 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── db/
 │   │   ├── base.py               # Declarative Base
 │   │   └── session.py            # async engine и sessionmaker (ленивые)
-│   ├── models/                   # User, RefreshToken, Item
+│   ├── models/                   # User, RefreshToken, Item, AuditLog
 │   ├── schemas/                  # Pydantic v2 (extra="forbid", валидация)
-│   ├── services/                 # бизнес-логика (AuthService, исключения)
+│   ├── services/                 # AuthService, AuditService, исключения
 │   └── main.py                   # сборка приложения, middleware, метрики
 ├── docs/
 │   ├── architecture.md           # C4, ERD, RBAC, ADR
 │   ├── asvs-compliance.md        # 38 требований ASVS 5.0.0
 │   ├── decision-log.md           # журнал решений и исключений
+│   ├── risk-register.md          # реестр рисков и приоритеты
 │   ├── threat-model.md           # STRIDE, DFD, риски
 │   ├── traceability-matrix.md    # угроза → ASVS → контроль → тест
 │   └── owasp-top10.md            # соответствие OWASP Top 10
