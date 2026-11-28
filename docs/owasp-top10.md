@@ -100,8 +100,9 @@ exceptional conditions** (A10).
 **Тесты.** `tests/test_release_gate.py`; CI job `scan`.
 
 **Остаточные риски.** 53 HIGH без фикса в Debian 13 — waivers до 2027-02-28;
-actions и базовый образ не закреплены по SHA/digest (R-07); Cosign/SLSA —
-этап 6.
+actions и базовый образ не закреплены по SHA/digest (R-07). Cosign keyless,
+build provenance и SBOM attestation добавлены в `release.yml`, но первый
+прогон ещё не выполнен и проверка подписи перед деплоем не автоматизирована.
 
 ## 5. A04:2025 — Cryptographic Failures
 
@@ -201,8 +202,9 @@ inactivity timeout (V7.3.1), нет lockout сверх rate limit.
 **Тесты.** `tests/test_owasp_crypto.py`, `tests/test_audit.py`,
 `tests/test_dsr.py`, `tests/test_release_gate.py`.
 
-**Остаточные риски.** Нет Cosign-подписи, SLSA provenance и проверки подписи
-перед деплоем — этап 6; SBOM не подписан.
+**Остаточные риски.** Cosign keyless, build provenance и SBOM attestation
+описаны в `release.yml`, но workflow ещё не прогнан на теге; проверка подписи
+перед деплоем не автоматизирована; SBOM в artifact не подписан отдельно.
 
 ## 10. A09:2025 — Security Logging and Alerting Failures
 
