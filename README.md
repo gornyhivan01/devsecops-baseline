@@ -500,6 +500,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── demo-sca.md               # демо pip-audit
 │   ├── demo-sast.md              # демо Bandit
 │   ├── demo-waiver.md            # демо waiver
+│   ├── defense-scenarios.md      # подробные сценарии защиты
 │   ├── handover.md               # чек-лист приёмки и runbook
 │   ├── manual-security-testing.md # WSTG-отчёт
 │   ├── presentation.md           # план презентации
