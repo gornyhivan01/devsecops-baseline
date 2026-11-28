@@ -20,6 +20,7 @@ from app.core.config import get_settings
 from app.core.logging import configure_logging, get_logger
 from app.core.rate_limit import limiter
 from app.core.security_headers import SecurityHeadersMiddleware
+from app.services.auth_service import warm_up_auth_timing
 
 
 async def rate_limit_exceeded_handler(request: Request, exc: Exception) -> Response:
@@ -70,6 +71,9 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
+
+    # Dummy-хеш для timing-выравнивания логина готовим до первого запроса.
+    warm_up_auth_timing()
 
     logger.info("app_configured", environment=settings.environment, version=settings.version)
     return app

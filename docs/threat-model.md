@@ -161,7 +161,7 @@ Low — остальные комбинации.
 
 | ID | Угроза | P | I | Риск | Контроль | Код и тест |
 |---|---|---|---|---|---|---|
-| I-1 | Энумерация пользователей по ответам или времени | Medium | Medium | Medium | единый `401`, `404` для чужих объектов; timing-выравнивание неполное | `app/services/auth_service.py`, `app/api/v1/endpoints/items.py`; `tests/test_owasp_auth.py`, `tests/test_owasp_rbac.py` |
+| I-1 | Энумерация пользователей по ответам или времени | Medium | Medium | Medium | единый `401`, `404` для чужих объектов, dummy-verify Argon2id для неизвестного email | `app/services/auth_service.py`, `app/api/v1/endpoints/items.py`; `tests/test_owasp_auth.py`, `tests/test_owasp_rbac.py` |
 | I-2 | Пароли/токены/PII в логах | Low | High | Medium | процессор `redact`, JSON-логи, запрет логирования тел запросов | `app/core/logging.py`; `tests/test_owasp_logging.py` |
 | I-3 | `/docs` и `/openapi.json` в production | Low | Medium | Low | документация отключается при `ENVIRONMENT=production` | `app/main.py`; теста нет (пробел) |
 | I-4 | Публичный `/metrics` | Medium | Low | Low | только стандартные HTTP-метрики, эндпоинт исключён из схемы; ограничение — этап 5 | `app/main.py`; `tests/test_metrics.py` |
@@ -196,7 +196,6 @@ Low — остальные комбинации.
 
 | ID | Пробел | Почему остаётся | План | Этап |
 |---|---|---|---|---|
-| R-01 | Timing-энумерация email: при неизвестном email `verify_password` не вызывается | Сообщения одинаковые, но время ответа различается | Выполнять dummy-verify с фиксированным хешем | 4 |
 | R-02 | Нет MFA и сброса пароля | Вне скоупа этапа 1 | TOTP/WebAuthn, reset по email | 7+ |
 | R-03 | Нет отдельного аудита действий admin | structlog не является неизменяемым аудитом | Таблица `audit_log` + события | 4 |
 | R-04 | Rate limit в памяти процесса и по IP прокси | Нет Redis и trusted-proxy конфигурации | Redis, `X-Forwarded-For` только от доверенного proxy | 5 |
@@ -207,7 +206,14 @@ Low — остальные комбинации.
 | R-09 | `/metrics` публичен | Ограничение запланировано на этап 5 | Внутренняя сеть/отдельный порт/auth | 5 |
 | R-10 | Нет семейного отзыва refresh-токенов при reuse | Ротация отзывает только конкретный токен | `family_id` + отзыв всей семьи + алерт | 4/5 |
 | R-11 | Нет теста на отключение docs в production | Проверяется только вручную | Negative-тест конфигурации | 3 |
-| R-12 | Нет теста на деактивированного пользователя | Косвенно покрыто кодом | Negative-тест | 3 |
+
+Закрыто в ходе ревью:
+
+- **R-01** (timing-энумерация email) — dummy-verify в `app/services/auth_service.py`,
+  тест `test_unknown_email_still_verifies_password`.
+- **R-12** (нет теста на деактивированного пользователя) — тест
+  `test_login_inactive_user_returns_403`; сценарий с уже выданным access-токеном
+  остаётся в E-2.
 
 ## 8. Трассировка
 

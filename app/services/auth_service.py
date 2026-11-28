@@ -7,8 +7,10 @@
 from __future__ import annotations
 
 import hashlib
+import secrets
 import uuid
 from datetime import datetime, timezone
+from functools import lru_cache
 
 import jwt
 from sqlalchemy import delete, select
@@ -54,6 +56,23 @@ def _expires_in() -> int:
     return get_settings().access_token_expire_minutes * 60
 
 
+@lru_cache(maxsize=1)
+def _dummy_password_hash() -> str:
+    """Хеш случайного пароля для выравнивания времени ответа.
+
+    Нужен, чтобы для неизвестного email выполнялась такая же дорогая проверка
+    Argon2id, как и для существующего пользователя с неверным паролем.
+    Кэшируется: генерация нужна один раз на процесс. Значение не совпадает
+    ни с одним паролем и не используется для аутентификации.
+    """
+    return hash_password(secrets.token_urlsafe(32))
+
+
+def warm_up_auth_timing() -> None:
+    """Готовит dummy-хеш заранее, чтобы первый запрос не выделялся по времени."""
+    _dummy_password_hash()
+
+
 class AuthService:
     """Бизнес-логика аутентификации поверх async-сессии."""
 
@@ -80,9 +99,12 @@ class AuthService:
 
     async def login(self, email: str, password: str) -> TokenResponse:
         user = await self._get_user_by_email(email)
-        # Проверяем хеш даже для несуществующего пользователя, чтобы не раскрывать
-        # факт наличия email через разницу во времени ответа (timing side-channel).
-        if user is None or not verify_password(password, user.hashed_password):
+        if user is None:
+            # Выполняем проверку против dummy-хеша, чтобы время ответа для
+            # неизвестного email не отличалось от неверного пароля.
+            verify_password(password, _dummy_password_hash())
+            raise InvalidCredentialsError("Invalid email or password")
+        if not verify_password(password, user.hashed_password):
             raise InvalidCredentialsError("Invalid email or password")
         if not user.is_active:
             raise InactiveUserError("User is inactive")
