@@ -123,14 +123,11 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 6. Закрепить сторонние actions по commit SHA и базовый образ по digest (R-07).
 7. Вынести reusable workflow в отдельный репозиторий (этап 4.1) — после появления
    второго сервиса-потребителя.
-8. Перед handover вернуть `Required approvals = 1` и включить Code Owners
-   review (сейчас 0 на период разработки — ADR-010/ADR-018).
+8. Перед handover вернуть `Required approvals = 1` (сейчас 0 на период
+   разработки — ADR-010 в [журнале решений](docs/decision-log.md)).
 9. Retention: для локальной БД — cron/systemd на хосте; для staging —
    secrets `RETENTION_DATABASE_URL`, `RETENTION_SECRET_KEY` и ручной запуск
    `retention.yml`.
-10. Release: создать тег `v0.1.0`, проверить GHCR pull (private — с
-    авторизацией), `cosign verify` и `gh attestation verify`
-    (см. `docs/supply-chain.md`).
 
 ## Оговорки
 

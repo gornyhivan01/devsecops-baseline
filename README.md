@@ -456,8 +456,6 @@ uv run mypy app            # строгая проверка типов (strict)
 ├── .github/
 │   ├── workflows/ci.yml          # пайплайн CI (4 задачи)
 │   ├── workflows/security.yml    # SAST/SCA/Trivy/SBOM + release gate
-│   ├── workflows/reusable-security.yml # workflow_call для других сервисов
-│   ├── workflows/release.yml     # GHCR + Cosign + provenance/SBOM
 │   ├── workflows/retention.yml   # manual + local cron
 │   ├── CODEOWNERS                # владельцы кода для авто-ревью
 │   ├── ISSUE_TEMPLATE/           # шаблоны issue (bug, feature)
