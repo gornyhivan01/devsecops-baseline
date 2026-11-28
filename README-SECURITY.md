@@ -5,8 +5,10 @@
 
 ## Статус
 
-Реализовано в PR #6. Локальная проверка пройдена: gate возвращает
-`SECURITY GATE: PASSED`. После push проверяется в GitHub Actions (job `scan`).
+Смержено в `main` (PR #6). CI job `scan` — success, release gate вернул
+`SECURITY GATE: PASSED` ([run 46144212044](https://github.com/gornyhivan01/devsecops-baseline/actions/runs/46144212044)).
+Временное исключение по обязательному review при мерже PR #6 зафиксировано в
+[`docs/decision-log.md`](docs/decision-log.md) (ADR-006).
 
 ## Что делает `.github/workflows/security.yml`
 
@@ -98,12 +100,15 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 
 ## Что осталось до полного закрытия этапа 4
 
-1. Добавить `scan` в required status checks ruleset `protect-main`.
+1. Проверить, что `scan` добавлен в required status checks ruleset `protect-main`.
 2. Четыре демо: секрет, SCA, SAST, waiver — PR с падением и исправлением.
-3. Threat model, traceability matrix и manual security report (этап 1 документации).
+3. Traceability matrix и manual security report (задачи 1.4 и 1.8); threat model
+   и architecture уже в `docs/`.
 4. Ограничить доступ к репозиторию/артефактам, решить вопрос private/public.
 5. Runtime-hardening compose: `read_only`, `cap_drop`, `no-new-privileges`.
 6. Закрепить сторонние actions по commit SHA и базовый образ по digest.
+7. Вынести reusable workflow в отдельный репозиторий (этап 4.1) — после появления
+   второго сервиса-потребителя.
 
 ## Оговорки
 

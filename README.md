@@ -3,13 +3,13 @@
 [![CI](https://github.com/gornyhivan01/devsecops-baseline/actions/workflows/ci.yml/badge.svg)](https://github.com/gornyhivan01/devsecops-baseline/actions/workflows/ci.yml)
 
 Эталонный репозиторий, демонстрирующий полный путь безопасной поставки
-Python-сервиса: от коммита до продакшена. Сейчас выполнены **Этапы 1 и 2** —
-эталонный FastAPI-сервис с практиками безопасности, привязанными к OWASP Top 10
-(2021), и его воспроизводимый Docker-образ; дальнейшие этапы — в разделе
+Python-сервиса: от коммита до продакшена. Сейчас выполнены **Этапы 1–4** —
+безопасный FastAPI-сервис (OWASP Top 10), воспроизводимый Docker-образ, CI и
+security pipeline (SAST/SCA/SBOM); дальнейшие этапы — в разделе
 [«План этапов»](#план-этапов).
 
-> Полная архитектура (пайплайн, подпись, ворота релиза, runtime-защита) будет
-> достроена на последующих этапах. Сейчас — безопасный фундамент самого сервиса.
+> CD, подпись образов и runtime-защита будут достроены на этапах 5–7. Сейчас —
+> безопасный сервис, контейнер, CI и автоматическое сканирование.
 
 ## Архитектура
 
@@ -79,7 +79,7 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
 | **1. Сервис** | FastAPI + async SQLAlchemy 2.0 + PostgreSQL, JWT/refresh, RBAC, rate limiting, security-заголовки, структурированные логи, стандартные HTTP-метрики, OWASP Top 10, unit- и интеграционные тесты | Безопасный фундамент приложения | ✅ выполнен |
 | **2. Контейнеризация** | multi-stage `Dockerfile`, запуск от non-root, `HEALTHCHECK`, `.dockerignore`, compose «app + postgres» | Воспроизводимый образ сервиса | ✅ выполнен |
 | **3. CI** | GitHub Actions: `ruff`, `black`, `mypy`, unit-тесты с покрытием и интеграционные тесты с сервисным PostgreSQL, кэш `uv` | Автоматические проверки на каждый PR | ✅ выполнен |
-| **4. SCA/SAST/SBOM** | `pip-audit` / `osv-scanner`, secret scanning, CodeQL, CycloneDX SBOM | Нет известных уязвимостей и утечек секретов | ⬜ не начат |
+| **4. SCA/SAST/SBOM** | `security.yml`: Bandit, Semgrep, pip-audit, Checkov, Gitleaks, Trivy, Syft SBOM, release gate с waivers | Уязвимости и секреты блокируют merge; неустранимые — под waiver с owner и expiry | ✅ выполнен |
 | **5. CD** | staging-окружение, `alembic upgrade head` в пайплайне, smoke-тесты, ограничение доступа к `/metrics`, стратегия отката | Воспроизводимый деплой | ⬜ не начат |
 | **6. Supply chain** | Cosign/Sigstore-подпись образов, SLSA provenance, проверка подписи перед деплоем, RS256/keyless JWT | Подписанная и проверяемая поставка | ⬜ не начат |
 | **7. Runtime (опционально)** | Prometheus-скрейпинг, дашборды и алерты; Falco, seccomp/AppArmor, NetworkPolicy | Защита и наблюдаемость в рантайме | ⬜ не начат |
@@ -96,6 +96,10 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
 
 Пайплайн — [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Задачи
 выполняются параллельно и не зависят друг от друга.
+
+Отдельный workflow [`security.yml`](.github/workflows/security.yml) выполняет
+SAST/SCA/IaC/secret scanning, Trivy, SBOM и release gate с waivers; описание —
+в [README-SECURITY.md](README-SECURITY.md).
 
 ### Когда запускается
 
@@ -376,6 +380,7 @@ uv run mypy app            # строгая проверка типов (strict)
 .
 ├── .github/
 │   ├── workflows/ci.yml          # пайплайн CI (4 задачи)
+│   ├── workflows/security.yml    # SAST/SCA/Trivy/SBOM + release gate
 │   ├── CODEOWNERS                # владельцы кода для авто-ревью
 │   ├── ISSUE_TEMPLATE/           # шаблоны issue (bug, feature)
 │   └── pull_request_template.md  # чек-лист Pull Request
@@ -403,7 +408,15 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── schemas/                  # Pydantic v2 (extra="forbid", валидация)
 │   ├── services/                 # бизнес-логика (AuthService, исключения)
 │   └── main.py                   # сборка приложения, middleware, метрики
-├── docs/owasp-top10.md           # соответствие OWASP Top 10 и допущения
+├── docs/
+│   ├── architecture.md           # C4, ERD, RBAC, ADR
+│   ├── decision-log.md           # журнал решений и исключений
+│   ├── threat-model.md           # STRIDE, DFD, риски
+│   └── owasp-top10.md            # соответствие OWASP Top 10
+├── security/
+│   └── release_gate.py           # fail-closed gate + waivers
+├── security-waivers.yaml         # исключения с owner/expiry
+├── README-SECURITY.md            # описание security pipeline
 ├── tests/
 │   ├── integration/              # против реального PostgreSQL (маркер `integration`)
 │   └── test_*.py                 # юнит/контракт на SQLite, покрытие OWASP
