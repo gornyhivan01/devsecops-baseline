@@ -58,6 +58,19 @@ jobs:
 **Важно:** для production закрепите `uses` и `workflow-ref` по commit SHA, а не
 по тегу.
 
+## Вызов из baseline
+
+В `devsecops-baseline` добавлен `.github/workflows/reusable-scan.yml`:
+
+- запускается на `pull_request`, `push` в `main` и вручную;
+- вызывает `devsecops-workflows/.github/workflows/reusable-security.yml@v1.0.0`;
+- передаёт `app-path`, `dockerfile`, `waivers-file`, `workflow-ref`;
+- создаёт **свой** run и артефакт `security-reports-<run_id>` в
+  `devsecops-baseline`.
+
+Это отдельный workflow, а не job внутри `security.yml`: так артефакты двух
+прогонов не конфликтуют по имени.
+
 ## Что должно быть в вызывающем репозитории
 
 - `uv.lock`, `pyproject.toml`;

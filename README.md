@@ -232,8 +232,9 @@ Code Owners review, обязательный `scan`. До сдачи репоз�
 - **CI на GitHub Actions**: `ruff` + `black`, `mypy` (strict), юнит-тесты с покрытием
   и интеграционные тесты против сервисного PostgreSQL.
 - **Security pipeline и supply chain**: SAST/SCA/Trivy/SBOM/gate, reusable
-  workflow в [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows),
-  GHCR, Cosign keyless, build provenance и SBOM attestation.
+  workflow в [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows)
+  с демонстрацией вызова из `reusable-scan.yml`, GHCR, Cosign keyless, build
+  provenance и SBOM attestation.
 - **Аудит и DSR**: `audit_log`, export/delete аккаунта, смена пароля, retention
   refresh/audit.
 
@@ -456,6 +457,7 @@ uv run mypy app            # строгая проверка типов (strict)
 ├── .github/
 │   ├── workflows/ci.yml          # пайплайн CI (4 задачи)
 │   ├── workflows/security.yml    # SAST/SCA/Trivy/SBOM + release gate
+│   ├── workflows/reusable-scan.yml # demo: вызов devsecops-workflows
 │   ├── workflows/release.yml     # GHCR + Cosign + provenance/SBOM
 │   ├── workflows/retention.yml   # manual + local cron
 │   ├── CODEOWNERS                # владельцы кода для авто-ревью
