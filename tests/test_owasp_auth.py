@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.services import auth_service as auth_service_module
 from app.services.auth_service import AuthService
 from app.services.exceptions import InvalidCredentialsError
-from tests.utils import seed_user
+from tests.utils import auth_header, seed_user
 
 PASSWORD = "SuperSecret123!"
 
@@ -126,3 +126,18 @@ async def test_login_inactive_user_returns_403(client: AsyncClient, db: AsyncSes
     response = await _login(client)
 
     assert response.status_code == 403
+
+
+async def test_deactivated_user_access_token_rejected(
+    client: AsyncClient, db: AsyncSession
+) -> None:
+    """Access-токен деактивированного пользователя перестаёт работать сразу."""
+    user = await seed_user(db, password=PASSWORD)
+    headers = auth_header(user)
+
+    user.is_active = False
+    await db.commit()
+
+    response = await client.get("/api/v1/users/me", headers=headers)
+
+    assert response.status_code == 401

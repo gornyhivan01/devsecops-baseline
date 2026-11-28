@@ -37,16 +37,27 @@ def create_app() -> FastAPI:
     logger = get_logger("app.main")
 
     docs_enabled = settings.environment != "production"
-    # FastAPIOffline отдаёт ассеты Swagger UI/ReDoc из собственного пакета (локально
-    # по /static-offline-docs), исключая загрузку с CDN — важно для supply-chain,
-    # offline/air-gapped контуров и приватности. Схема остаётся на /openapi.json.
-    app = FastAPIOffline(
-        title=settings.app_name,
-        version=settings.version,
-        openapi_url="/openapi.json" if docs_enabled else None,
-        docs_url="/docs" if docs_enabled else None,
-        redoc_url=None,
-    )
+    if docs_enabled:
+        # FastAPIOffline отдаёт ассеты Swagger UI/ReDoc из собственного пакета
+        # (локально по /static-offline-docs), исключая загрузку с CDN — важно для
+        # supply-chain, offline/air-gapped контуров и приватности.
+        app = FastAPIOffline(
+            title=settings.app_name,
+            version=settings.version,
+            openapi_url="/openapi.json",
+            docs_url="/docs",
+            redoc_url=None,
+        )
+    else:
+        # FastAPIOffline требует строковый openapi_url, поэтому в production
+        # используем обычный FastAPI с полностью отключённой документацией.
+        app = FastAPI(
+            title=settings.app_name,
+            version=settings.version,
+            openapi_url=None,
+            docs_url=None,
+            redoc_url=None,
+        )
 
     # CORS: явный allow-лист origin'ов вместо "*".
     app.add_middleware(

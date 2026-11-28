@@ -419,8 +419,10 @@ uv run mypy app            # строгая проверка типов (strict)
 │   └── main.py                   # сборка приложения, middleware, метрики
 ├── docs/
 │   ├── architecture.md           # C4, ERD, RBAC, ADR
+│   ├── asvs-compliance.md        # 38 требований ASVS 5.0.0
 │   ├── decision-log.md           # журнал решений и исключений
 │   ├── threat-model.md           # STRIDE, DFD, риски
+│   ├── traceability-matrix.md    # угроза → ASVS → контроль → тест
 │   └── owasp-top10.md            # соответствие OWASP Top 10
 ├── security/
 │   └── release_gate.py           # fail-closed gate + waivers
