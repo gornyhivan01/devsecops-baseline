@@ -115,8 +115,9 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
    второго сервиса-потребителя.
 8. Перед handover вернуть `Required approvals = 1` (сейчас 0 на период
    разработки — ADR-010 в [журнале решений](docs/decision-log.md)).
-9. Настроить секреты `RETENTION_DATABASE_URL` и `RETENTION_SECRET_KEY` для
-   `retention.yml`; внешний сбор логов (30 дней) — отдельная инфраструктура.
+9. Retention: для локальной БД — cron/systemd на хосте; для staging —
+   secrets `RETENTION_DATABASE_URL`, `RETENTION_SECRET_KEY` и ручной запуск
+   `retention.yml`.
 
 ## Оговорки
 

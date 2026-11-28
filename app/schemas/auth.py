@@ -9,7 +9,9 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.core.common_passwords import is_common_password
 
@@ -57,6 +59,49 @@ class RegisterRequest(BaseModel):
         if is_common_password(value):
             raise ValueError("Password is too common")
         return value
+
+
+class PasswordChangeRequest(BaseModel):
+    """Смена пароля с подтверждением текущего."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "current_password": "<current-password>",
+                    "new_password": "<new-password>",
+                }
+            ]
+        },
+    )
+
+    current_password: str = Field(
+        min_length=1,
+        max_length=128,
+        description="Текущий пароль",
+        examples=["<current-password>"],
+    )
+    new_password: str = Field(
+        min_length=12,
+        max_length=128,
+        description="Новый пароль (минимум 12 символов)",
+        examples=["<new-password>"],
+    )
+
+    @field_validator("new_password")
+    @classmethod
+    def _reject_common_password(cls, value: str) -> str:
+        if is_common_password(value):
+            raise ValueError("Password is too common")
+        return value
+
+    @model_validator(mode="after")
+    def _reject_same_password(self) -> Self:
+        if self.current_password == self.new_password:
+            raise ValueError("New password must differ from current")
+        return self
 
 
 class LoginRequest(BaseModel):

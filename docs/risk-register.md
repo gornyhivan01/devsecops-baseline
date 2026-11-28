@@ -23,8 +23,8 @@
 | Статус | Кол-во |
 |---|---|
 | Закрыт | 10 |
-| Принят (с ограничением) | 3 |
-| Открыт / запланирован | 18 |
+| Принят (с ограничением) | 4 |
+| Открыт / запланирован | 17 |
 | **Всего** | **31** |
 
 ## 3. Риски
@@ -50,7 +50,7 @@
 | A-04 | `DEBUG=true` не запрещён в production (V13.4.2) | ASVS | Low | Medium | Low | `model_validator` в настройках | gornyhivan01 | **Закрыт** (`test_production_mode.py`) |
 | A-05 | Секреты в env, без Vault (V13.3.1) | ASVS | Low | High | Medium | Secret manager/Vault | gornyhivan01 | Открыт, P3 |
 | A-06 | Нет last-resort error handler (V16.5.1) | ASVS | Low | Medium | Low | Кастомный обработчик 500 | gornyhivan01 | Открыт, P2 |
-| A-07 | Нет password reset (V6.4.3 / WSTG-ATHN-09) | ASVS | Medium | Medium | Medium | Одноразовый токен, TTL, инвалидация, уведомление | gornyhivan01 | Открыт, P1 |
+| A-07 | Нет password reset (V6.4.3 / WSTG-ATHN-09) | ASVS | Medium | Medium | Medium | B: смена пароля по текущему реализована; reset — принятый gap до появления SMTP | gornyhivan01 | **Принят** до 2026-12-31 |
 | P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; вернуть 1 перед handover | gornyhivan01 | **Принят** до handover |
 | P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Решение: private или обоснованное исключение | gornyhivan01 | Открыт |
 | P-03 | `scan` может не быть в required checks | Process | Medium | Medium | Medium | `scan` добавлен в ruleset | gornyhivan01 | **Закрыт** (проверено) |
@@ -67,7 +67,7 @@
 
 | Приоритет | Риски | Действие |
 |---|---|---|
-| P1 | A-07 | Password reset с одноразовым токеном и TTL |
+| P1 | — | A-07 принят до 2026-12-31 (password change реализован, reset — gap) |
 | P2 | R-04, R-08, R-09, R-10, R-13, A-02, A-06, P-05, D-01, D-02, D-03, D-04 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, SIEM, inactivity timeout, error handler, демо, DSR-процесс, сбор логов, encryption at rest, privacy notice |
 | P3 | R-06, R-07, A-05, P-04 | RS256/keyless, SHA/digest pinning, Vault, reusable workflow |
 | Handover | P-01, P-02 | Вернуть `Required approvals=1`, решить private/public |

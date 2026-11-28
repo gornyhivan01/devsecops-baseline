@@ -104,8 +104,8 @@ flowchart LR
 |---|---|---|---|
 | `users` | до удаления аккаунта | `DELETE /users/me` (self-deletion) | ✅ |
 | `items` | до удаления item/аккаунта | `DELETE /items/{id}`, `ON DELETE CASCADE` | ✅ |
-| `refresh_tokens` | expiry + 7 дней | `RetentionService` + `python -m app.management.retention` + workflow | ✅ |
-| `audit_log` | 180 дней | `RetentionService` + workflow | ✅ |
+| `refresh_tokens` | expiry + 7 дней | `RetentionService` + локальный cron / `workflow_dispatch` | ✅ |
+| `audit_log` | 180 дней | `RetentionService` + локальный cron / `workflow_dispatch` | ✅ |
 | Application-логи | 30 дней | внешний сборщик, не настроен | 🟡 D-02 (логи) |
 | Метрики | 30 дней | Prometheus retention, этап 7 | ⬜ план |
 | CI-артефакты | 14 дней | `retention-days: 14` | ✅ |
