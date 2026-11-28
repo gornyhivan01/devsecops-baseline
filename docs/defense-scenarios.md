@@ -186,12 +186,12 @@ jq '.results[] | {test_id, issue_severity, issue_text}' /tmp/demo-sast/bandit.js
 ```json
 {
   "test_id": "B602",
-  "issue_severity": "MEDIUM",
+  "issue_severity": "HIGH",
   "issue_text": "subprocess call with shell=True identified, security issue."
 }
 ```
 
-`B602` — Medium, поэтому release gate блокирует merge.
+`B602` — HIGH, поэтому release gate блокирует merge.
 
 Исправление:
 

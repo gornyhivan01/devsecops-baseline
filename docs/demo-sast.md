@@ -25,11 +25,11 @@ uvx bandit==1.8.6 -r /tmp/demo-sast
 ```text
 >> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
 >> Issue: [B602:subprocess_popen_with_shell_equals_true] subprocess call with shell=True identified, security issue.
-   Severity: Medium   Confidence: High
+   Severity: High   Confidence: High
 exit: 1
 ```
 
-`B602` — Medium, поэтому release gate блокирует PR.
+`B602` — HIGH, поэтому release gate блокирует PR.
 
 ## Исправление
 
@@ -60,7 +60,7 @@ Bandit всё ещё выходит с кодом 1 из-за Low `B404`, но *
 ## В PR
 
 1. Ветка `demo/sast`, добавить файл с `shell=True`, открыть PR.
-2. `scan` падает на `Security release gate` (B602 Medium).
+2. `scan` падает на `Security release gate` (B602 HIGH).
 3. Исправить на список аргументов и `shell=False`; `scan` зелёный.
 
 ## Очистка
