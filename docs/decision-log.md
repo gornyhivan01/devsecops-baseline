@@ -26,7 +26,8 @@
 | ADR-015 | 2026-11-28 | Retention: локальный cron, workflow_dispatch для staging | принято |
 | ADR-016 | 2026-11-28 | Release: GHCR, Cosign keyless, build provenance и SBOM attestation | принято |
 | ADR-017 | 2026-11-28 | Reusable security workflow через `workflow_call` | принято |
-| ADR-018 | 2026-11-28 | Handover: approvals=1, private visibility, Code Owners | принято |
+| ADR-018 | 2026-11-28 | Handover: approvals=1, private visibility, Code Owners | принято; visibility изменена ADR-019 |
+| ADR-019 | 2026-11-28 | Public visibility до сдачи, private после | принято |
 
 ## ADR-001. Стек: FastAPI + async SQLAlchemy 2.0 + PostgreSQL
 
@@ -470,8 +471,47 @@ reviewer временно недоступен, выпускается отде�
 handover нельзя считать завершённым. Публичное зеркало, если появится, ведётся
 отдельно и не содержит секретов.
 
-**Статус.** Принято; применение настроек — ручной шаг по чек-листу
-[handover.md](handover.md).
+**Статус.** Принято; пункт про visibility временно заменён ADR-019. Настройка
+`approvals=1` и Code Owners остаются в силе; применение — ручной шаг по
+чек-листу [handover.md](handover.md).
 
 **Ссылки.** [handover.md](handover.md), [README.md](../README.md#совместная-работа),
-ADR-010, C.10.
+ADR-010, ADR-019, C.10.
+
+## ADR-019. Public visibility до сдачи, private после
+
+**Контекст.** ADR-018 выбрал private как целевое состояние по C.10. Однако
+проект ещё не сдан: публичная ссылка нужна для проверки, демонстрации и
+ревью. Переключение в private до защиты усложняет доступ проверяющего.
+
+**Решение.** До завершения сдачи/защиты репозиторий остаётся **public**.
+После сдачи visibility переключается в **private** по чек-листу
+[handover.md](handover.md). `Required approvals=1` и Code Owners review
+включаются независимо от visibility — это разные настройки.
+
+**Почему это допустимо временно.**
+
+- в репозитории нет реальных секретов и PII; Gitleaks по дереву и истории
+  чистый;
+- публичность используется только для демонстрации и проверки;
+- все изменения идут через PR, `scan` обязателен, история линейная;
+- риск P-02 в [реестре](risk-register.md) получает срок «до сдачи», а не
+  бессрочное принятие.
+
+**Последствия.** Публичный репозиторий — осознанное временное отклонение от
+C.10, а не финальное состояние. После сдачи:
+
+1. переключить **Settings → General → Danger Zone → Change visibility** в
+   private;
+2. проверить, что GHCR package тоже private (или оставить public только по
+   отдельному решению);
+3. закрыть P-02 и обновить handover-чек-лист.
+
+Публичный portfolio-пример, если он нужен после сдачи, делается отдельным
+санитизированным зеркалом; канонический репозиторий остаётся private.
+
+**Статус.** Принято до сдачи; после переключения ADR-018 вступает в силу
+полностью.
+
+**Ссылки.** ADR-018, [handover.md](handover.md),
+[risk-register.md](risk-register.md), C.10.

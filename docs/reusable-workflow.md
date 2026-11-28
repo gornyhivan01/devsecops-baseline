@@ -6,6 +6,23 @@
 | Триггер | `workflow_call` |
 | Назначение | SAST/SCA/secret/container/SBOM + release gate для Python-сервиса |
 
+## Соответствие рекомендации
+
+| Требование | Статус |
+|---|---|
+| `workflow_call` вместо копирования YAML | ✅ `reusable-security.yml` |
+| Параметризация версии Python и путей | ✅ `python-version`, `app-path`, `dockerfile` |
+| Политика waivers у вызывающего сервиса | ✅ `waivers-file` |
+| Настраиваемый severity и ref gate | ✅ `severity-threshold`, `gate-ref` |
+| Отдельный репозиторий `devsecops-workflows` | ❌ P-04, следующий шаг |
+| Поддержка не только Python/Docker | ❌ текущий scope — Python + Dockerfile |
+| `working-directory` для monorepo | ❌ пока вызывающий сервис должен иметь layout в корне |
+
+То есть рекомендация закрыта **частично**: pipeline уже не копируется в каждый
+сервис, а вызывается как reusable workflow с параметрами. Полная генерализация
+(отдельный репозиторий, monorepo и другие стеки) остаётся в P-04 и не блокирует
+сдачу текущего проекта.
+
 ## Входы
 
 | Input | По умолчанию | Назначение |

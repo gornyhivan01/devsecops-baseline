@@ -23,8 +23,8 @@
 | Статус | Кол-во |
 |---|---|
 | Закрыт | 11 |
-| Принят (с ограничением) | 4 |
-| Открыт / запланирован | 16 |
+| Принят (с ограничением) | 5 |
+| Открыт / запланирован | 15 |
 | **Всего** | **31** |
 
 ## 3. Риски
@@ -52,9 +52,9 @@
 | A-06 | Нет last-resort error handler (V16.5.1) | ASVS | Low | Medium | Low | Кастомный обработчик 500 | gornyhivan01 | Открыт, P2 |
 | A-07 | Нет password reset (V6.4.3 / WSTG-ATHN-09) | ASVS | Medium | Medium | Medium | B: смена пароля по текущему реализована; reset — принятый gap до появления SMTP | gornyhivan01 | **Принят** до 2026-12-31 |
 | P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; по ADR-018 вернуть 1 и Code Owners | gornyhivan01 | **Принят** до handover; настройка ещё не применена |
-| P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Выбрано private (ADR-018); текущее состояние public — переключить в Settings | gornyhivan01 | Открыт до переключения visibility |
+| P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Public только до сдачи (ADR-019); после — private | gornyhivan01 | **Принят** до сдачи; переключить private после |
 | P-03 | `scan` может не быть в required checks | Process | Medium | Medium | Medium | `scan` добавлен в ruleset | gornyhivan01 | **Закрыт** (проверено) |
-| P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | `reusable-security.yml` (`workflow_call`) в baseline; отдельный repo — следующий шаг | gornyhivan01 | Частично, P3 |
+| P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | `reusable-security.yml`: `workflow_call` + 6 inputs; отдельный repo и monorepo — следующий шаг | gornyhivan01 | Частично, P3 |
 | P-05 | Нет 4 демо (secret/SCA/SAST/waiver) | Roadmap 3.2 | Low | Low | Low | Сценарии в `docs/demo-*.md` | gornyhivan01 | **Закрыт** (проверены локально) |
 | D-01 | Нет формального DSR-процесса (SLA, ответственный) | Data policy | Medium | High | **High** | Регламент ответа на запросы, шаблоны | gornyhivan01 | Открыт, P2 |
 | D-02 | Нет внешнего сбора и retention логов | Data policy | Medium | Medium | Medium | Настроить сборщик логов и 30-дневный retention | gornyhivan01 | Открыт, P2 |
@@ -70,7 +70,7 @@
 | P1 | — | A-07 принят до 2026-12-31 (password change реализован, reset — gap) |
 | P2 | R-04, R-08, R-09, R-10, R-13, A-02, A-06, D-01, D-02, D-03, D-04 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, SIEM, inactivity timeout, error handler, DSR-процесс, сбор логов, encryption at rest, privacy notice |
 | P3 | R-06, R-07, A-05, P-04 | RS256/keyless, SHA/digest pinning, Vault, reusable workflow |
-| Handover | P-01, P-02 | Вернуть `Required approvals=1` + Code Owners; переключить visibility в private |
+| Handover | P-01, P-02 | Вернуть `Required approvals=1` + Code Owners; public оставить до сдачи, затем private |
 
 ## 5. Пересмотр
 
