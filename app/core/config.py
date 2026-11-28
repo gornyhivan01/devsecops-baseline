@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -85,6 +85,19 @@ class Settings(BaseSettings):
                     pass  # не JSON — трактуем как список через запятую
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @field_validator("environment")
+    @classmethod
+    def _normalize_environment(cls, value: str) -> str:
+        """Приводит окружение к нижнему регистру, чтобы сравнения были точными."""
+        return value.strip().lower()
+
+    @model_validator(mode="after")
+    def _validate_production_settings(self) -> Self:
+        """Запрещает debug в production (ASVS V13.4.2)."""
+        if self.environment == "production" and self.debug:
+            raise ValueError("DEBUG must be false when ENVIRONMENT=production")
+        return self
 
 
 @lru_cache

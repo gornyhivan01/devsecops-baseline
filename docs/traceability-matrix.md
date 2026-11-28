@@ -27,7 +27,7 @@
 
 | Угроза | ASVS | Контроль | Тест | Статус |
 |---|---|---|---|---|
-| S-1 Brute force / credential stuffing | V6.3.1, V2.4.1, V6.1.1 | Rate limit 5/min, Argon2id, единый `401` | `tests/test_rate_limit.py`, `tests/test_owasp_auth.py` | ✅ |
+| S-1 Brute force / credential stuffing | V6.3.1, V2.4.1, V6.1.1, V6.2.4 | Rate limit 5/min, Argon2id, blocklist паролей, единый `401` | `tests/test_rate_limit.py`, `tests/test_owasp_auth.py`, `tests/test_common_passwords.py` | ✅ |
 | S-2 Подделка/изменение JWT | V9.1.1, V9.1.2, V9.2.2, V9.2.3 | Подпись, allowlist алгоритмов, `type`, `aud` | `tests/test_owasp_crypto.py` | ✅ |
 | S-3 Кража/повтор refresh-токена | V7.2.1, V7.4.1, V9.1.1 | Ротация, SHA-256-хеш, `revoked_at`, `jti` | `tests/test_owasp_auth.py` | 🟡 residual R-10: нет family revocation |
 | T-1 Mass assignment / эскалация роли | V8.2.3, V2.2.1 | `extra="forbid"`, `/me` игнорирует `role`, RBAC | `tests/test_input_validation.py`, `tests/test_owasp_rbac.py` | ✅ |

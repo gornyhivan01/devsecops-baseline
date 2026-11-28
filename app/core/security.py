@@ -10,7 +10,7 @@
 
 from __future__ import annotations
 
-import uuid
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -63,7 +63,7 @@ def _build_claims(
         "sub": subject,
         "role": role,
         "type": token_type,
-        "jti": str(uuid.uuid4()),
+        "jti": secrets.token_hex(16),
         "iss": settings.jwt_issuer,
         "aud": settings.jwt_audience,
         "iat": int(now.timestamp()),

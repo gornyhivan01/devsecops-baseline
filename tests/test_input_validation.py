@@ -35,6 +35,17 @@ async def test_register_rejects_weak_password(client: AsyncClient) -> None:
     assert response.status_code == 422
 
 
+async def test_register_rejects_common_password(client: AsyncClient) -> None:
+    """Распространённый пароль отклоняется, даже если длина достаточная."""
+    response = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "common@example.com", "full_name": "Common", "password": "qwerty123456"},
+    )
+
+    assert response.status_code == 422
+    assert "too common" in response.text
+
+
 async def test_register_rejects_invalid_email(client: AsyncClient) -> None:
     response = await client.post(
         "/api/v1/auth/register",

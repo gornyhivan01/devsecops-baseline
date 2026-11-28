@@ -26,9 +26,9 @@ multi-tenancy. Для неприменимых требований привед
 | ⬜ | Gap — не реализовано, занесено в план |
 | ➖ | N/A — неприменимо, с обоснованием |
 
-**Сводка:** 38 требований; ✅ 26, 🟡 8, ⬜ 2, ➖ 2.
-Полностью выполнено 26 из 36 применимых (72%), с учётом частичных — 34 из 36
-(94%). Оставшиеся пробелы: V6.2.4, V7.3.1.
+**Сводка:** 38 требований; ✅ 29, 🟡 6, ⬜ 1, ➖ 2.
+Полностью выполнено 29 из 36 применимых (81%), с учётом частичных — 35 из 36
+(97%). Оставшийся пробел: V7.3.1.
 
 ## 2. Encoding and Sanitization (V1)
 
@@ -62,7 +62,7 @@ multi-tenancy. Для неприменимых требований привед
 |---|---|---|---|---|
 | V6.1.1 | 1 | Документация описывает rate limiting и anti-automation против credential stuffing | ✅ | `docs/threat-model.md` (S-1), `docs/architecture.md` (контроли), `app/core/rate_limit.py` |
 | V6.2.1 | 1 | Пароль не короче 8 символов (рекомендуется 15) | ✅ | Минимум 12, максимум 128: `app/schemas/auth.py`; `tests/test_input_validation.py` |
-| V6.2.4 | 1 | Проверка пароля по набору минимум top-3000 распространённых паролей | ⬜ | Не реализовано. План: локальный список/сервис проверки утечек; тест на отклонение `Password123!` |
+| V6.2.4 | 1 | Проверка пароля по набору минимум top-3000 распространённых паролей | ✅ | Blocklist 4259 значений (SecLists top-3000 + длинные NCSC): `app/core/common_passwords.py`, `app/core/data/common_passwords.txt`; `tests/test_common_passwords.py`, `tests/test_input_validation.py` |
 | V6.3.1 | 1 | Контроли против credential stuffing и brute force | ✅ | Rate limit, Argon2id, единый `401`: `app/api/v1/endpoints/auth.py`, `app/services/auth_service.py`; `tests/test_rate_limit.py`, `tests/test_owasp_auth.py` |
 | V6.3.3 | 2 | MFA или комбинация факторов | ➖ | Вне скоупа этапа 1; MFA запланирована на этап 7+. Сейчас один фактор — пароль |
 | V6.3.8 | 3 | Пользователя нельзя вычислить по сообщению, коду или времени ответа | ✅ | Единый `401`, `404` для чужих объектов, dummy-verify Argon2id для неизвестного email: `app/services/auth_service.py`; `tests/test_owasp_auth.py` |
@@ -99,7 +99,7 @@ multi-tenancy. Для неприменимых требований привед
 | ID | L | Требование | Статус | Реализация и доказательства |
 |---|---|---|---|---|
 | V11.4.2 | 2 | Пароли хранятся с использованием вычислительно дорогой KDF | ✅ | Argon2id, параметры в настройках: `app/core/security.py`, `app/core/config.py`; `tests/test_owasp_crypto.py` |
-| V11.5.1 | 2 | Непредсказуемые значения — CSPRNG, не менее 128 бит | 🟡 | Dummy-хеш использует `secrets.token_urlsafe`; `jti` — `uuid4` (122 бита, не CSPRNG по ASVS). План: генерировать `jti` через `secrets` |
+| V11.5.1 | 2 | Непредсказуемые значения — CSPRNG, не менее 128 бит | ✅ | `jti = secrets.token_hex(16)` (128 бит, 32 hex-символа): `app/core/security.py`; `tests/test_owasp_crypto.py` |
 
 ## 10. Secure Communication (V12)
 
@@ -112,7 +112,7 @@ multi-tenancy. Для неприменимых требований привед
 | ID | L | Требование | Статус | Реализация и доказательства |
 |---|---|---|---|---|
 | V13.3.1 | 2 | Секреты хранятся в защищённом хранилище | 🟡 | `SECRET_KEY` обязателен, секреты не в git: `app/core/config.py`, `.env.example`. Vault/secret manager не используется; план — этап 5/6 |
-| V13.4.2 | 2 | Debug-режим отключён во всех production-компонентах | 🟡 | В production отключены `/docs` и `/openapi.json`, приложение на обычном FastAPI: `app/main.py`; `tests/test_production_mode.py`. `debug` по умолчанию false, но не принуждается валидацией |
+| V13.4.2 | 2 | Debug-режим отключён во всех production-компонентах | ✅ | `model_validator` запрещает `DEBUG=true` при `ENVIRONMENT=production`; docs/OpenAPI отключены: `app/core/config.py`, `app/main.py`; `tests/test_production_mode.py` |
 
 ## 12. Data Protection (V14)
 
@@ -140,18 +140,16 @@ multi-tenancy. Для неприменимых требований привед
 
 | ID | Что улучшить | Приоритет |
 |---|---|---|
-| V6.2.4 | Проверка пароля по top-3000/утечкам при регистрации | P1 |
 | V7.3.1 | Inactivity timeout для сессии | P2 |
 | V1.3.6 | Защита от DNS-rebinding при исходящих запросах | P3 |
 | V3.4.3 | Явный `object-src 'none'` и `report-uri` | P2 |
 | V7.4.1 | Сократить окно жизни access-токена или добавить denylist | P2 |
 | V8.2.3 | Формализовать матрицу field-level доступа | P2 |
-| V11.5.1 | `jti` через CSPRNG (`secrets.token_urlsafe`) | P1 |
 | V13.3.1 | Перейти на secret manager/Vault | P3 |
-| V13.4.2 | Запрещать `DEBUG=true` при `ENVIRONMENT=production` | P1 |
 | V16.5.1 | Добавить last-resort error handler | P2 |
 
-V16.3.1 и V16.3.2 закрыты аудитом (`AuditService`, `tests/test_audit.py`).
+V6.2.4, V11.5.1 и V13.4.2 закрыты P1-hardening: blocklist паролей, CSPRNG `jti`,
+запрет `DEBUG=true` в production. V16.3.1 и V16.3.2 закрыты аудитом.
 
 ## 16. Пересмотр
 
