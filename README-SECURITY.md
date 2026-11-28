@@ -102,27 +102,40 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 
 Ожидаемый результат: `SECURITY GATE: PASSED` и список применённых waivers.
 
-## Что осталось до полного закрытия этапа 4
+## Release и reusable
+
+- `.github/workflows/release.yml` — GHCR publish, Cosign keyless, build
+  provenance и SBOM attestation. Первый прогон — после тега `v*`.
+- `.github/workflows/reusable-security.yml` — `workflow_call` для других
+  Python-сервисов; политика и waivers остаются в вызывающем репозитории.
+- Подробности: [docs/supply-chain.md](docs/supply-chain.md),
+  [docs/reusable-workflow.md](docs/reusable-workflow.md).
+
+## Чек-лист handover
 
 1. `scan` добавлен в required status checks ruleset `protect-main` — ✅.
-2. Четыре демо: секрет, SCA, SAST, waiver — PR с падением и исправлением.
-3. Traceability matrix и manual security report (задачи 1.4 и 1.8); threat model
-   и architecture уже в `docs/`.
-4. Ограничить доступ к репозиторию/артефактам, решить вопрос private/public.
+2. Четыре демо (secret, SCA, SAST, waiver) проверены локально; сценарии —
+   `docs/demo-*.md` — ✅.
+3. Traceability matrix и manual security report (задачи 1.4 и 1.8) — ✅.
+4. Visibility: переключить репозиторий в **private** (C.10, ADR-018) — ручной
+   шаг; текущее состояние public.
 5. Runtime-hardening compose: `read_only`, `cap_drop`, `no-new-privileges`.
-6. Закрепить сторонние actions по commit SHA и базовый образ по digest.
+6. Закрепить сторонние actions по commit SHA и базовый образ по digest (R-07).
 7. Вынести reusable workflow в отдельный репозиторий (этап 4.1) — после появления
    второго сервиса-потребителя.
-8. Перед handover вернуть `Required approvals = 1` (сейчас 0 на период
-   разработки — ADR-010 в [журнале решений](docs/decision-log.md)).
+8. Перед handover вернуть `Required approvals = 1` и включить Code Owners
+   review (сейчас 0 на период разработки — ADR-010/ADR-018).
 9. Retention: для локальной БД — cron/systemd на хосте; для staging —
    secrets `RETENTION_DATABASE_URL`, `RETENTION_SECRET_KEY` и ручной запуск
    `retention.yml`.
+10. Release: создать тег `v0.1.0`, проверить GHCR pull (private — с
+    авторизацией), `cosign verify` и `gh attestation verify`
+    (см. `docs/supply-chain.md`).
 
 ## Оговорки
 
 - Gitleaks Action: проверить лицензионные условия для private-репозитория.
 - `|| true` у сканеров нужен только для сохранения JSON-отчёта; gate проверяет
   структуру отчёта, поэтому падение сканера не превращается в «зелёный» прогон.
-- Образ пока выгружается артефактом, а не публикуется в registry. Публикация —
-  этап 5.
+- `release.yml` публикует образ в GHCR; staging-деплой и smoke-тесты — этап 5.
+- Публичный GHCR package допустим только по отдельному решению (ADR-018).
