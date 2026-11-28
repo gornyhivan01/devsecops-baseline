@@ -102,6 +102,8 @@ waivers с owner и сроком действия.
   при каждом обновлении (старый отзывается), явный отзыв при logout.
 - Rate limiting на `login`/`register` против брутфорса/credential stuffing.
 - Единые неинформативные сообщения о неверном логине/пароле (anti-enumeration).
+- Для неизвестного email выполняется dummy-verify Argon2id, чтобы время ответа
+  не выдавало существование аккаунта.
 
 **Тесты:** `tests/test_owasp_auth.py`.
 

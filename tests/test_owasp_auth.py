@@ -6,9 +6,13 @@
 
 from __future__ import annotations
 
+import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services import auth_service as auth_service_module
+from app.services.auth_service import AuthService
+from app.services.exceptions import InvalidCredentialsError
 from tests.utils import seed_user
 
 PASSWORD = "SuperSecret123!"
@@ -85,3 +89,40 @@ async def test_logout_revokes_refresh_token(client: AsyncClient, db: AsyncSessio
     # Отозванный refresh-токен больше не работает.
     retry = await client.post("/api/v1/auth/refresh", json={"refresh_token": refresh})
     assert retry.status_code == 401
+
+
+async def test_login_unknown_email_returns_401(client: AsyncClient) -> None:
+    """Неизвестный email даёт тот же ответ, что и неверный пароль."""
+    response = await _login(client, email="nobody@example.com")
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid email or password"
+
+
+async def test_unknown_email_still_verifies_password(
+    db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Для неизвестного email выполняется dummy-verify, а не short-circuit."""
+    calls: list[str] = []
+
+    def fake_verify(password: str, hashed: str) -> bool:
+        calls.append(hashed)
+        return False
+
+    monkeypatch.setattr(auth_service_module, "verify_password", fake_verify)
+    service = AuthService(db)
+
+    with pytest.raises(InvalidCredentialsError):
+        await service.login("nobody@example.com", "whatever")
+
+    assert len(calls) == 1
+    assert calls[0].startswith("$argon2id$")
+
+
+async def test_login_inactive_user_returns_403(client: AsyncClient, db: AsyncSession) -> None:
+    """Деактивированный пользователь не получает токены."""
+    await seed_user(db, password=PASSWORD, is_active=False)
+
+    response = await _login(client)
+
+    assert response.status_code == 403
