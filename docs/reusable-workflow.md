@@ -85,6 +85,49 @@ jobs:
 - для fork PR нужны отдельные ограничения по `permissions` и secrets;
 - caller должен поддерживать те же report-пути и gate.
 
+## Насколько критично отдельное хранилище
+
+Для сдачи текущего проекта — **не критично**. Требование «reusable workflow с
+`workflow_call`» уже выполнено; хранение файла в baseline — организационная
+деталь. Для production — **средняя важность**: отдельный репозиторий даёт
+независимые версии, владельца и тесты, а также убирает необходимость давать
+вызывающим сервисам доступ ко всему baseline.
+
+Есть и обратная сторона: если baseline станет private, cross-repository
+checkout потребует токен или GitHub App. Поэтому вынос лучше делать вместе с
+переносом `release_gate.py` и `.gitleaks.toml` в новый репозиторий, чтобы он
+был самодостаточным.
+
+## План выноса (после сдачи)
+
+```bash
+mkdir -p ../devsecops-workflows/.github/workflows
+mkdir -p ../devsecops-workflows/security
+cd ../devsecops-workflows
+git init
+
+cp ../proekt1/.github/workflows/reusable-security.yml .github/workflows/
+cp ../proekt1/security/release_gate.py security/
+cp ../proekt1/.gitleaks.toml .
+
+git add .
+git commit -m "feat: reusable security workflow v1"
+git tag v1.0.0
+git remote add origin git@github.com:gornyhivan01/devsecops-workflows.git
+git push -u origin main --tags
+```
+
+После этого в workflow нужно заменить checkout baseline на checkout
+`devsecops-workflows` и обновить путь к `release_gate.py`. В вызывающих
+репозиториях меняется только `uses:`:
+
+```yaml
+uses: gornyhivan01/devsecops-workflows/.github/workflows/reusable-security.yml@v1.0.0
+```
+
+До сдачи оставляем текущий вариант: он проще и не требует отдельного доступа к
+новому репозиторию.
+
 ## План проверки
 
 1. Создать в тестовом репозитории `security-waivers.yaml` и вызвать workflow.

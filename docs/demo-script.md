@@ -47,5 +47,5 @@ uv run alembic upgrade head
 
 ```bash
 docker compose stop postgres
-rm -rf /tmp/demo-* /tmp/opencode/demo-*
+rm -rf /tmp/demo-*
 ```

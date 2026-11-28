@@ -54,7 +54,7 @@
 | P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; по ADR-018 вернуть 1 и Code Owners | gornyhivan01 | **Принят** до handover; настройка ещё не применена |
 | P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Public только до сдачи (ADR-019); после — private | gornyhivan01 | **Принят** до сдачи; переключить private после |
 | P-03 | `scan` может не быть в required checks | Process | Medium | Medium | Medium | `scan` добавлен в ruleset | gornyhivan01 | **Закрыт** (проверено) |
-| P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | `reusable-security.yml`: `workflow_call` + 6 inputs; отдельный repo и monorepo — следующий шаг | gornyhivan01 | Частично, P3 |
+| P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | `reusable-security.yml`: `workflow_call` + 6 inputs; отдельный repo и monorepo — после сдачи, не блокирует | gornyhivan01 | Частично, P3 |
 | P-05 | Нет 4 демо (secret/SCA/SAST/waiver) | Roadmap 3.2 | Low | Low | Low | Сценарии в `docs/demo-*.md` | gornyhivan01 | **Закрыт** (проверены локально) |
 | D-01 | Нет формального DSR-процесса (SLA, ответственный) | Data policy | Medium | High | **High** | Регламент ответа на запросы, шаблоны | gornyhivan01 | Открыт, P2 |
 | D-02 | Нет внешнего сбора и retention логов | Data policy | Medium | Medium | Medium | Настроить сборщик логов и 30-дневный retention | gornyhivan01 | Открыт, P2 |
