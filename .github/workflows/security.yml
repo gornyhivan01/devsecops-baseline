@@ -72,7 +72,7 @@ jobs:
           severity: CRITICAL,HIGH,MEDIUM,LOW
           scanners: vuln,misconfig,secret
       - name: Install Syft
-        uses: anchore/sbom-action/download-syft@f8bdd1d8ac5e901a77a92f111440fdb1b593736b # v0.20.6
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
       - name: SBOM CycloneDX and SPDX
         run: |
           syft baseline:${{ github.sha }} -o cyclonedx-json=reports/sbom.cdx.json
