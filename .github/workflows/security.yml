@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
       - name: Check dependency pinning
         run: python3 security/check_pinning.py
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
         with:
           version: "0.13.1"
           enable-cache: true
@@ -63,7 +63,7 @@ jobs:
       - name: Docker build
         run: docker build --pull -t baseline:${{ github.sha }} .
       - name: Container scan Trivy
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           image-ref: baseline:${{ github.sha }}
           format: json
@@ -72,7 +72,7 @@ jobs:
           severity: CRITICAL,HIGH,MEDIUM,LOW
           scanners: vuln,misconfig,secret
       - name: Install Syft
-        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        uses: anchore/sbom-action/download-syft@f8bdd1d8ac5e901a77a92f111440fdb1b593736b # v0.20.6
       - name: SBOM CycloneDX and SPDX
         run: |
           syft baseline:${{ github.sha }} -o cyclonedx-json=reports/sbom.cdx.json

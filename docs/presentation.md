@@ -29,8 +29,10 @@
 
 ## Демо
 
-Использовать [demo-script.md](demo-script.md). Порядок: secret → SCA → SAST →
-waiver. Каждое демо: падение → фикс → зелёный.
+Использовать [demo-script.md](demo-script.md) и подробные
+[defense-scenarios.md](defense-scenarios.md). Порядок: secret → SCA → SAST →
+waiver → pinning/release digest → HTML-отчёт. Каждое демо: падение → фикс →
+зелёный.
 
 ## Что показать вживую
 
