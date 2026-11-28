@@ -22,9 +22,9 @@
 
 | Статус | Кол-во |
 |---|---|
-| Закрыт | 10 |
-| Принят (с ограничением) | 4 |
-| Открыт / запланирован | 17 |
+| Закрыт | 12 |
+| Принят (с ограничением) | 5 |
+| Открыт / запланирован | 14 |
 | **Всего** | **31** |
 
 ## 3. Риски
@@ -32,7 +32,7 @@
 | ID | Риск | Источник | P | I | Уровень | Меры | Владелец | Статус / триггер |
 |---|---|---|---|---|---|---|---|---|
 | R-01 | Timing-энумерация email при логине | Threat model I-1 | High | High | **High** | dummy-verify Argon2id, единый `401` | gornyhivan01 | **Закрыт** (PR #9, `test_unknown_email_still_verifies_password`) |
-| R-02 | Нет MFA и сброса пароля | Threat model E-3 | High | High | **High** | Argon2id, rate limit, аудит; MFA — этап 7+ | gornyhivan01 | **Принят** до этапа 7 |
+| R-02 | Нет MFA и сброса пароля | Threat model E-3 | High | High | **High** | Argon2id, rate limit, аудит; MFA — вне scope | gornyhivan01 | **Принят** (вне scope) |
 | R-03 | Нет аудита действий admin/auth | Threat model R-1 | Medium | Medium | Medium | `audit_log` + structlog, события auth/authz/admin | gornyhivan01 | **Закрыт** (`tests/test_audit.py`) |
 | R-04 | Rate limit в памяти и по IP proxy | Threat model D-1 | Medium | Medium | Medium | Redis, trusted-proxy конфигурация | gornyhivan01 | Открыт, этап 5 |
 | R-05 | 53 HIGH без исправления в Debian 13 | Threat model I-6 | High | High | **High** | Trivy, SBOM, waivers до 2027-02-28 | gornyhivan01 | **Принят** до 2027-02-28 |
@@ -43,7 +43,7 @@
 | R-10 | Нет семейного отзыва refresh-токенов | Threat model S-3 | Medium | High | **High** | `family_id`, отзыв семьи, алерт | gornyhivan01 | Открыт, этап 4/5 |
 | R-11 | Docs/OpenAPI в production | Threat model I-3 | Low | Medium | Low | Production-сборка без docs | gornyhivan01 | **Закрыт** (`test_production_mode.py`) |
 | R-12 | Нет тестов на деактивированного пользователя | Threat model E-2 | Low | Medium | Low | Тесты login/access-token | gornyhivan01 | **Закрыт** (`test_owasp_auth.py`) |
-| R-13 | Нет SIEM/алертов по событиям аудита | Threat model R-2 | Medium | Medium | Medium | Отправка логов, alert rules | gornyhivan01 | Открыт, этап 7 |
+| R-13 | Нет SIEM/алертов по событиям аудита | Threat model R-2 | Medium | Medium | Medium | Отправка логов, alert rules | gornyhivan01 | Открыт, вне scope |
 | A-01 | Нет проверки пароля по top-3000/утечкам (V6.2.4) | ASVS | Medium | Medium | Medium | Blocklist 4259 значений, проверка при регистрации | gornyhivan01 | **Закрыт** (`test_common_passwords.py`, `test_input_validation.py`) |
 | A-02 | Нет inactivity timeout (V7.3.1) | ASVS | Low | Medium | Low | Настройка абсолютного и inactivity TTL | gornyhivan01 | Открыт, P2 |
 | A-03 | `jti` — UUID4, не CSPRNG (V11.5.1) | ASVS | Low | Medium | Low | `secrets.token_hex(16)` | gornyhivan01 | **Закрыт** (`test_owasp_crypto.py`) |
@@ -54,7 +54,7 @@
 | P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; вернуть 1 перед handover | gornyhivan01 | **Принят** до handover |
 | P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Решение: private или обоснованное исключение | gornyhivan01 | Открыт |
 | P-03 | `scan` может не быть в required checks | Process | Medium | Medium | Medium | `scan` добавлен в ruleset | gornyhivan01 | **Закрыт** (проверено) |
-| P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | `reusable-security.yml`: `workflow_call` + 6 inputs; отдельный repo и monorepo — после сдачи, не блокирует | gornyhivan01 | Частично, P3 |
+| P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | `gornyhivan01/devsecops-workflows@v1.0.0`: `workflow_call` + параметры | gornyhivan01 | **Закрыт** (вынесен) |
 | P-05 | Нет 4 демо (secret/SCA/SAST/waiver) | Roadmap 3.2 | Low | Low | Low | Сценарии в `docs/demo-*.md` | gornyhivan01 | **Закрыт** (проверены локально) |
 | D-01 | Нет формального DSR-процесса (SLA, ответственный) | Data policy | Medium | High | **High** | Регламент ответа на запросы, шаблоны | gornyhivan01 | Открыт, P2 |
 | D-02 | Нет внешнего сбора и retention логов | Data policy | Medium | Medium | Medium | Настроить сборщик логов и 30-дневный retention | gornyhivan01 | Открыт, P2 |
@@ -68,8 +68,8 @@
 | Приоритет | Риски | Действие |
 |---|---|---|
 | P1 | — | A-07 принят до 2026-12-31 (password change реализован, reset — gap) |
-| P2 | R-04, R-08, R-09, R-10, R-13, A-02, A-06, P-05, D-01, D-02, D-03, D-04 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, SIEM, inactivity timeout, error handler, демо, DSR-процесс, сбор логов, encryption at rest, privacy notice |
-| P3 | R-06, R-07, A-05, P-04 | RS256/keyless, SHA/digest pinning, Vault, reusable workflow |
+| P2 | R-04, R-08, R-09, R-10, A-02, A-06, D-01, D-02, D-03, D-04 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, inactivity timeout, error handler, DSR-процесс, сбор логов, encryption at rest, privacy notice |
+| P3 | R-06, R-07, A-05 | RS256/keyless, SHA/digest pinning, Vault |
 | Handover | P-01, P-02 | Вернуть `Required approvals=1` + Code Owners; public оставить до сдачи, затем private |
 
 ## 5. Пересмотр

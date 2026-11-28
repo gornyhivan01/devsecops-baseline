@@ -16,7 +16,7 @@
 | ADR-005 | 2026-11-28 | Swagger UI и ассеты — локально, без CDN | принято |
 | ADR-006 | 2026-11-28 | Временное снижение required approvals для мержа PR #6 | закрыто |
 | ADR-007 | 2026-11-28 | Dummy-verify для неизвестного email (timing-энумерация) | принято |
-| ADR-008 | 2026-11-28 | Security pipeline: Semgrep, Syft, waivers; reusable — позже | принято |
+| ADR-008 | 2026-11-28 | Security pipeline: Semgrep, Syft, waivers; reusable — позже | принято; reusable — ADR-017 |
 | ADR-009 | 2026-11-28 | Исключение по review на этапе разработки (текущие PR) | закрыто |
 | ADR-010 | 2026-11-28 | Required approvals = 0 на период разработки | действует |
 | ADR-011 | 2026-11-28 | P1 hardening: blocklist паролей, CSPRNG jti, запрет DEBUG в production | принято |
@@ -24,6 +24,10 @@
 | ADR-013 | 2026-11-28 | DSR: self-deletion/export и retention refresh/audit | принято |
 | ADR-014 | 2026-11-28 | Password change по текущему; password reset — принятый gap A-07 | принято |
 | ADR-015 | 2026-11-28 | Retention: локальный cron, workflow_dispatch для staging | принято |
+| ADR-016 | 2026-11-28 | Release: GHCR, Cosign keyless, build provenance и SBOM attestation | принято |
+| ADR-017 | 2026-11-28 | Reusable security workflow через `workflow_call` | выполнено |
+| ADR-018 | 2026-11-28 | Handover: approvals=1, private visibility, Code Owners | принято; visibility изменена ADR-019 |
+| ADR-019 | 2026-11-28 | Public visibility до сдачи, private после | принято |
 
 ## ADR-001. Стек: FastAPI + async SQLAlchemy 2.0 + PostgreSQL
 
@@ -163,6 +167,9 @@ email, факт вызова `verify_password`, `403` для неактивно�
 PR. 13 CVE без фикса в Debian 13 приняты как waivers до 2027-02-28. CodeQL и
 reusable-вынос остаются задачами следующих этапов; выбор Semgrep зафиксирован,
 чтобы не дублировать SAST.
+
+**Обновление (2026-11-28).** Reusable workflow вынесен в
+`gornyhivan01/devsecops-workflows@v1.0.0`; см. ADR-017.
 
 **Ссылки.** `.github/workflows/security.yml`, `security/release_gate.py`,
 `security-waivers.yaml`, [README-SECURITY.md](../README-SECURITY.md).
@@ -364,3 +371,151 @@ Application-логи по-прежнему обслуживаются внешн
 
 **Ссылки.** `.github/workflows/retention.yml`,
 `app/management/retention.py`, [data-policy.md](data-policy.md).
+
+## ADR-016. Release: GHCR, Cosign keyless, provenance и SBOM
+
+**Контекст.** Этап 6 требует подписанной и проверяемой поставки: образ должен
+быть опубликован, подписан и сопровождаться attestation происхождения и SBOM.
+Хранить долгоживущий private key в CI нежелательно.
+
+**Решение.** Добавлен `.github/workflows/release.yml`:
+
+1. Триггер — тег `v*` или ручной запуск; публикация в
+   `ghcr.io/gornyhivan01/devsecops-baseline` с тегами `vX.Y.Z` и `sha-...`.
+2. Cosign **keyless**: подпись привязана к OIDC-identity GitHub Actions,
+   private key не хранится. Сразу выполняется `cosign verify` с проверкой
+   identity workflow и issuer `token.actions.githubusercontent.com`.
+3. `actions/attest-build-provenance` создаёт build provenance и публикует его в
+   registry.
+4. Syft генерирует CycloneDX SBOM; `actions/attest-sbom` аттестует его, файл
+   выгружается артефактом на 14 дней.
+
+Права job: `contents: read`, `packages: write`, `id-token: write`,
+`attestations: write`. Используется `GITHUB_TOKEN`, PAT не нужен.
+
+**Последствия.** Образ можно проверить командами `cosign verify` и
+`gh attestation verify` (см. [supply-chain.md](supply-chain.md)). Полный прогон
+возможен только после первого тега; до этого workflow считается подготовленным,
+но не подтверждённым. Базовый образ и actions закреплены тегами, не SHA/digest
+(R-07). RS256/keyless для JWT приложения — отдельная задача, не путать с
+keyless-подписью образа.
+
+**Статус.** Принято; первый release-прогон — после создания тега `v0.1.0`.
+
+**Ссылки.** `.github/workflows/release.yml`,
+[supply-chain.md](supply-chain.md), [risk-register.md](risk-register.md).
+
+## ADR-017. Reusable security workflow
+
+**Контекст.** Security pipeline нужно переиспользовать в других Python-сервисах,
+не копируя сотни строк YAML. При этом waivers и политика рисков принадлежат
+вызывающему репозиторию, а не baseline.
+
+**Решение.** Workflow вынесен в отдельный репозиторий
+[`gornyhivan01/devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows)
+с тегом `v1.0.0`. Триггер — `workflow_call`. Входы: `workflow-repository`,
+`workflow-ref`, `python-version`, `app-path`, `dockerfile`,
+`severity-threshold`, `waivers-file`. Workflow выполняет Bandit, Semgrep,
+pip-audit, Checkov, Gitleaks, Docker build, Trivy, Syft SBOM, затем fail-closed
+`release_gate.py` из `devsecops-workflows`. Отчёты выгружаются артефактом
+`security-reports-<run_id>`.
+
+**Последствия.** Вызывающий репозиторий должен иметь `uv.lock`,
+`pyproject.toml`, пакет `app/`, `Dockerfile` и собственный
+`security-waivers.yaml`. Для production `uses` и `workflow-ref` закрепляются
+по commit SHA. Если `devsecops-workflows` private, вызывающему нужен токен или
+GitHub App. Для fork PR нужны отдельные ограничения permissions/secrets.
+
+**Статус.** Выполнено 2026-11-28; P-04 закрыт.
+
+**Ссылки.** [devsecops-workflows](https://github.com/gornyhivan01/devsecops-workflows),
+[reusable-workflow.md](reusable-workflow.md), [README-SECURITY.md](../README-SECURITY.md).
+
+## ADR-018. Handover: approvals=1, private visibility, Code Owners
+
+**Контекст.** На период разработки действовал ADR-010 (`Required approvals=0`),
+а репозиторий был публичным. Перед передачей нужно вернуть независимое ревью и
+определить visibility. C.10 требует private-репозиторий; публичный репозиторий
+— отклонение, а не функциональная необходимость.
+
+**Решение.**
+
+1. **`Required approvals = 1`.** Автор PR не может одобрить собственный PR;
+   merge требует независимого reviewer. Включается review Code Owners
+   (`.github/CODEOWNERS`). Bypass-актёры не добавляются. ADR-010 закрывается
+   после фактической проверки настройки.
+2. **Visibility: private.** Это соответствует C.10 и снижает риск утечки
+   исходников, истории и конфигураций. Текущее публичное состояние должно быть
+   переключено в **Settings → General → Danger Zone → Change visibility** до
+   handover.
+3. **GHCR package: private** по умолчанию. Public package — только осознанное
+   решение для внешней демонстрации, без секретов и PII.
+4. Если нужен публичный portfolio-пример, создаётся **отдельный санитизированный
+   fork/зеркало**; канонический репозиторий остаётся private.
+
+**Почему это важно.**
+
+- `approvals=1` — единственная гарантия четырёхглазого контроля. Без него
+  `scan` и тесты проверяют код, но не решение о merge; автор может смержить
+  собственную ошибку. Если второй reviewer недоступен, PR должен ждать, а не
+  обходить правило.
+- `private` — формальное требование C.10. Публичность удобна для демонстрации,
+  но не обязательна; она увеличивает поверхность атаки и раскрывает внутреннюю
+  структуру. Секретов в репозитории нет (Gitleaks чист), поэтому переключение
+  не требует переписывать историю.
+
+**Компенсирующие меры.** Все статус-чеки (`ruff`, `mypy`, `pytest`,
+`integration`, `scan`) обязательны; линейная история; запрет force-push и
+удаления ветки; Code Owners review; секреты только в GitHub Secrets. Если
+reviewer временно недоступен, выпускается отдельная ADR с owner, причиной и
+сроком; молчаливого снижения approvals нет.
+
+**Последствия.** После включения `approvals=1` merge без второго участника
+невозможен — это ожидаемая цена контроля. Пока настройки не применены,
+handover нельзя считать завершённым. Публичное зеркало, если появится, ведётся
+отдельно и не содержит секретов.
+
+**Статус.** Принято; пункт про visibility временно заменён ADR-019. Настройка
+`approvals=1` и Code Owners остаются в силе; применение — ручной шаг по
+чек-листу [handover.md](handover.md).
+
+**Ссылки.** [handover.md](handover.md), [README.md](../README.md#совместная-работа),
+ADR-010, ADR-019, C.10.
+
+## ADR-019. Public visibility до сдачи, private после
+
+**Контекст.** ADR-018 выбрал private как целевое состояние по C.10. Однако
+проект ещё не сдан: публичная ссылка нужна для проверки, демонстрации и
+ревью. Переключение в private до защиты усложняет доступ проверяющего.
+
+**Решение.** До завершения сдачи/защиты репозиторий остаётся **public**.
+После сдачи visibility переключается в **private** по чек-листу
+[handover.md](handover.md). `Required approvals=1` и Code Owners review
+включаются независимо от visibility — это разные настройки.
+
+**Почему это допустимо временно.**
+
+- в репозитории нет реальных секретов и PII; Gitleaks по дереву и истории
+  чистый;
+- публичность используется только для демонстрации и проверки;
+- все изменения идут через PR, `scan` обязателен, история линейная;
+- риск P-02 в [реестре](risk-register.md) получает срок «до сдачи», а не
+  бессрочное принятие.
+
+**Последствия.** Публичный репозиторий — осознанное временное отклонение от
+C.10, а не финальное состояние. После сдачи:
+
+1. переключить **Settings → General → Danger Zone → Change visibility** в
+   private;
+2. проверить, что GHCR package тоже private (или оставить public только по
+   отдельному решению);
+3. закрыть P-02 и обновить handover-чек-лист.
+
+Публичный portfolio-пример, если он нужен после сдачи, делается отдельным
+санитизированным зеркалом; канонический репозиторий остаётся private.
+
+**Статус.** Принято до сдачи; после переключения ADR-018 вступает в силу
+полностью.
+
+**Ссылки.** ADR-018, [handover.md](handover.md),
+[risk-register.md](risk-register.md), C.10.

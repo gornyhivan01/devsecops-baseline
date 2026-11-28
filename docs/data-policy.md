@@ -72,7 +72,7 @@ CI-артефакты, секреты, резервные копии.
 | Refresh-токен | Restricted | 7 дней | клиент; в БД только SHA-256-хеш |
 | Application-логи (stdout) | Internal/Confidential | 30 дней | внешний сборщик логов |
 | Audit-события (stdout) | Confidential | 30 дней в логах, 180 дней в БД | stdout + `audit_log` |
-| Метрики `/metrics` | Internal | 30 дней (этап 7) | Prometheus |
+| Метрики `/metrics` | Internal | 30 дней (если настроен сборщик) | Prometheus |
 | Security-отчёты CI | Internal | 14 дней | GitHub artifacts |
 | SBOM (CycloneDX/SPDX) | Internal | 14 дней | GitHub artifacts |
 | `SECRET_KEY`, пароль БД | Restricted | до ротации | env/secret manager |
@@ -107,7 +107,7 @@ flowchart LR
 | `refresh_tokens` | expiry + 7 дней | `RetentionService` + локальный cron / `workflow_dispatch` | ✅ |
 | `audit_log` | 180 дней | `RetentionService` + локальный cron / `workflow_dispatch` | ✅ |
 | Application-логи | 30 дней | внешний сборщик, не настроен | 🟡 D-02 (логи) |
-| Метрики | 30 дней | Prometheus retention, этап 7 | ⬜ план |
+| Метрики | 30 дней | Prometheus retention (вне scope) | ⬜ план |
 | CI-артефакты | 14 дней | `retention-days: 14` | ✅ |
 | Резервные копии | 30 дней | политика не настроена | ⬜ gap D-03 |
 | Секреты | 90 дней/при компрометации | ротации нет | ⬜ gap D-03 |

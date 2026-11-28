@@ -29,7 +29,7 @@
 
 - облачная инфраструктура, сеть и физическая безопасность;
 - MFA, сброс пароля по email, верификация email;
-- SIEM, дежурства и алертинг (этап 7);
+- SIEM, дежурства и алертинг (вне scope);
 - подпись образов и SLSA provenance (этап 6);
 - соответствие GDPR/152-ФЗ в части сроков хранения (отдельный data policy).
 
@@ -155,7 +155,7 @@ Low — остальные комбинации.
 | ID | Угроза | P | I | Риск | Контроль | Код и тест |
 |---|---|---|---|---|---|---|
 | R-1 | Нет доказательств действий администратора (смена роли, деактивация) | Medium | Medium | Medium | `audit_log` + structlog: события auth/admin/DSR с actor, target, IP | `app/services/audit_service.py`, `app/api/v1/endpoints/users.py`; `tests/test_audit.py`, `tests/test_dsr.py` |
-| R-2 | Инцидент не замечают: нет scraping, дашбордов и алертов | Medium | Medium | Medium | события аудита, `/metrics`, `/health/*`; SIEM/алертов нет | `app/services/audit_service.py`, `app/main.py`; `tests/test_audit.py`, `tests/test_metrics.py` |
+| R-2 | Инцидент не замечают: нет внешнего сбора логов и алертов | Medium | Medium | Medium | события аудита, `/metrics`, `/health/*`; SIEM/алертов нет | `app/services/audit_service.py`, `app/main.py`; `tests/test_audit.py`, `tests/test_metrics.py` |
 
 ### 6.4 Information Disclosure (раскрытие информации)
 
@@ -196,7 +196,7 @@ Low — остальные комбинации.
 
 | ID | Пробел | Почему остаётся | План | Этап |
 |---|---|---|---|---|
-| R-02 | Нет MFA и сброса пароля | Вне скоупа этапа 1 | TOTP/WebAuthn, reset по email | 7+ |
+| R-02 | Нет MFA и сброса пароля | Вне скоупа этапа 1 | TOTP/WebAuthn, reset по email | — |
 | R-04 | Rate limit в памяти процесса и по IP прокси | Нет Redis и trusted-proxy конфигурации | Redis, `X-Forwarded-For` только от доверенного proxy | 5 |
 | R-05 | 53 HIGH без исправления в Debian 13 | Нет патча upstream | Waivers до 2027-02-28, пересмотр при обновлении образа | 4 |
 | R-06 | HS256 с общим секретом | Проще для старта | RS256/keyless + ротация | 6 |
@@ -204,7 +204,7 @@ Low — остальные комбинации.
 | R-08 | Нет лимита размера тела запроса на уровне приложения | Рассчитываем на reverse proxy | `client_max_body_size`, лимит в ASGI | 5 |
 | R-09 | `/metrics` публичен | Ограничение запланировано на этап 5 | Внутренняя сеть/отдельный порт/auth | 5 |
 | R-10 | Нет семейного отзыва refresh-токенов при reuse | Ротация отзывает только конкретный токен | `family_id` + отзыв всей семьи + алерт | 4/5 |
-| R-13 | Нет SIEM и алертов по событиям аудита | События пишутся в БД и stdout, но не собираются и не алертятся | Отправка логов в SIEM, alert rules | 7 |
+| R-13 | Нет SIEM и алертов по событиям аудита | События пишутся в БД и stdout, но не собираются и не алертятся | Отправка логов в SIEM, alert rules | — |
 
 Закрыто в ходе ревью:
 

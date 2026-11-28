@@ -223,7 +223,7 @@ inactivity timeout (V7.3.1), нет lockout сверх rate limit.
 **Тесты.** `tests/test_owasp_logging.py`, `tests/test_audit.py`,
 `tests/test_metrics.py`, `tests/test_retention.py`.
 
-**Остаточные риски.** Нет SIEM, scraping, dashboards и алертов (R-13); логи
+**Остаточные риски.** Нет SIEM и алертов (R-13); логи
 30 дней хранит внешний сборщик, который пока не настроен (D-02).
 
 ## 11. A10:2025 — Mishandling of Exceptional Conditions

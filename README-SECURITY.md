@@ -26,6 +26,35 @@
 Отчёты выгружаются артефактом `security-reports-<run_id>` с retention 14 дней,
 даже если gate упал (`if: always()`).
 
+## Где посмотреть отчёты SAST
+
+В GitHub:
+
+1. Открыть **Actions**.
+2. Выбрать workflow **Security Baseline** (`security.yml`).
+3. Открыть нужный run — PR или push в `main`.
+4. Внизу страницы run скачать артефакт **`security-reports-<run_id>`**.
+5. В архиве:
+   - `bandit.json` — SAST Bandit;
+   - `semgrep.json` — SAST Semgrep;
+   - `gitleaks.sarif` — secret scan;
+   - `pip-audit.json`, `trivy.json`, `checkov.json` — SCA/IaC/container;
+   - `sbom.cdx.json`, `sbom.spdx.json` — SBOM.
+
+Логи job **`scan`** тоже показывают вывод Bandit/Semgrep, но JSON-отчёт удобнее
+для разбора. Быстрый просмотр:
+
+```bash
+jq '.results[] | {test_id, issue_text, filename, line_number, severity: .issue_severity}' \
+  reports/bandit.json
+
+jq '.results[] | {check_id, path, line: .start.line, severity: .extra.severity}' \
+  reports/semgrep.json
+```
+
+Если артефакта нет, значит run упал до шага загрузки или истёк срок хранения
+14 дней.
+
 ## Waivers
 
 Единственный способ подавить находку — запись в `security-waivers.yaml`:
@@ -106,8 +135,9 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 
 - `.github/workflows/release.yml` — GHCR publish, Cosign keyless, build
   provenance и SBOM attestation. Первый прогон — после тега `v*`.
-- `.github/workflows/reusable-security.yml` — `workflow_call` для других
-  Python-сервисов; политика и waivers остаются в вызывающем репозитории.
+- [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows) —
+  reusable `workflow_call` для Python-сервисов, версия `v1.0.0`; политика и
+  waivers остаются в вызывающем репозитории.
 - Подробности: [docs/supply-chain.md](docs/supply-chain.md),
   [docs/reusable-workflow.md](docs/reusable-workflow.md).
 
@@ -119,15 +149,18 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 3. Traceability matrix и manual security report (задачи 1.4 и 1.8) — ✅.
 4. Visibility: до сдачи оставить **public** для проверки (ADR-019); после сдачи
    переключить в **private** (C.10) — ручной шаг.
-5. Runtime-hardening compose: `read_only`, `cap_drop`, `no-new-privileges`.
+5. Reusable workflow вынесен в
+   [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows),
+   тег `v1.0.0` — ✅.
 6. Закрепить сторонние actions по commit SHA и базовый образ по digest (R-07).
-7. Вынести reusable workflow в отдельный репозиторий (этап 4.1) — после появления
-   второго сервиса-потребителя.
-8. Перед handover вернуть `Required approvals = 1` (сейчас 0 на период
-   разработки — ADR-010 в [журнале решений](docs/decision-log.md)).
-9. Retention: для локальной БД — cron/systemd на хосте; для staging —
+7. Перед handover вернуть `Required approvals = 1` и включить Code Owners
+   review (сейчас 0 на период разработки — ADR-010/ADR-018).
+8. Retention: для локальной БД — cron/systemd на хосте; для staging —
    secrets `RETENTION_DATABASE_URL`, `RETENTION_SECRET_KEY` и ручной запуск
    `retention.yml`.
+9. Release: создать тег `v0.1.0`, проверить GHCR pull (private — с
+   авторизацией), `cosign verify` и `gh attestation verify`
+   (см. `docs/supply-chain.md`).
 
 ## Оговорки
 
