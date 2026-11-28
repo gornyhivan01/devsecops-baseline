@@ -472,7 +472,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── risk-register.md          # реестр рисков и приоритеты
 │   ├── threat-model.md           # STRIDE, DFD, риски
 │   ├── traceability-matrix.md    # угроза → ASVS → контроль → тест
-│   └── owasp-top10.md            # соответствие OWASP Top 10
+│   └── owasp-top10.md            # соответствие OWASP Top 10 2025
 ├── security/
 │   └── release_gate.py           # fail-closed gate + waivers
 ├── security-waivers.yaml         # исключения с owner/expiry
@@ -491,17 +491,17 @@ uv run mypy app            # строгая проверка типов (strict)
 
 ## Практики безопасности (кратко)
 
-| OWASP Top 10 2021 | Реализация |
+| OWASP Top 10 2025 | Реализация |
 |---|---|
-| A01 Broken Access Control | RBAC (`require_roles`) + объектный доступ по владельцу |
-| A02 Cryptographic Failures | Argon2id для паролей, подписанный JWT с `iss`/`aud` |
-| A03 Injection | параметризованный SQLAlchemy (без конкатенации) |
-| A04 Insecure Design | rate limiting, строгая валидация с `extra="forbid"` |
-| A05 Security Misconfiguration | security-заголовки, CORS allow-list, HSTS/CSP (strict для API, `'self'` для docs); ассеты docs — локально |
-| A06 Vulnerable Components | зафиксированный lock-файл (`uv.lock`); docs-ассеты из pinned-пакета вместо плавающего CDN; SCA на этапе 4 |
-| A07 Auth Failures | короткий TTL access, ротация + отзыв refresh |
-| A08 Data Integrity Failures | закладывается в этап 6 (Cosign/SLSA) |
-| A09 Logging Failures | структурированные логи без секретов, метрики |
-| A10 SSRF | guard `validate_url_for_ssrf` + пояснение |
+| A01 Broken Access Control | RBAC (`require_roles`) + объектный доступ + `404` anti-enumeration |
+| A02 Security Misconfiguration | security-заголовки, CORS allow-list, запрет `DEBUG` в production, docs off, локальные Swagger-ассеты |
+| A03 Software Supply Chain Failures | `uv.lock`, pip-audit, Trivy, SBOM, Gitleaks, release gate с waivers |
+| A04 Cryptographic Failures | Argon2id, подписанный JWT, CSPRNG `jti`, HSTS |
+| A05 Injection | параметризованный SQLAlchemy, Pydantic, без eval/subprocess |
+| A06 Insecure Design | rate limiting, пароль min 12 + blocklist, refresh rotation, DSR |
+| A07 Authentication Failures | короткий TTL access, dummy-verify, ротация/отзыв refresh, смена пароля |
+| A08 Software or Data Integrity Failures | lock/SBOM, подпись JWT, audit log; Cosign/SLSA — этап 6 |
+| A09 Security Logging and Alerting Failures | structlog + redaction, `audit_log`, метрики; SIEM — этап 7 |
+| A10 Mishandling of Exceptional Conditions | generic `401/403/404`, `422`, readiness `503`, без stack trace |
 
 Подробное соответствие и допущения — в [`docs/owasp-top10.md`](docs/owasp-top10.md).

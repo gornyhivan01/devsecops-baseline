@@ -1,4 +1,4 @@
-"""OWASP A10: Server-Side Request Forgery — валидация исходящих URL."""
+"""SSRF (в 2025 — часть A01/A05) — валидация исходящих URL."""
 
 from __future__ import annotations
 

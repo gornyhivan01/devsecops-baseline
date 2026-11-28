@@ -1,8 +1,8 @@
 """Security-заголовки через middleware.
 
-Покрытие OWASP Top 10 2021:
+Покрытие OWASP Top 10 2025:
 
-- **A05 Security Misconfiguration** — явно заданные заголовки, защищающие от
+- **A02 Security Misconfiguration** — явно заданные заголовки, защищающие от
   clickjacking, MIME-sniffing и утечки referrer, а также строгая HSTS.
 
 CSP задаётся строгой (``default-src 'none'``) для ответов API. Для страниц

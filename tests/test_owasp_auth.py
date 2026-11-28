@@ -1,4 +1,4 @@
-"""OWASP A07: Identification and Authentication Failures.
+"""OWASP A07: Authentication Failures.
 
 Проверяются: короткий TTL access-токена, refresh-токены с ротацией и отзывом,
 отклонение неверных учётных данных.
