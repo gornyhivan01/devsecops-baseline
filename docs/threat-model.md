@@ -163,7 +163,7 @@ Low — остальные комбинации.
 |---|---|---|---|---|---|---|
 | I-1 | Энумерация пользователей по ответам или времени | Medium | Medium | Medium | единый `401`, `404` для чужих объектов, dummy-verify Argon2id для неизвестного email | `app/services/auth_service.py`, `app/api/v1/endpoints/items.py`; `tests/test_owasp_auth.py`, `tests/test_owasp_rbac.py` |
 | I-2 | Пароли/токены/PII в логах | Low | High | Medium | процессор `redact`, JSON-логи, запрет логирования тел запросов | `app/core/logging.py`; `tests/test_owasp_logging.py` |
-| I-3 | `/docs` и `/openapi.json` в production | Low | Medium | Low | документация отключается при `ENVIRONMENT=production` | `app/main.py`; теста нет (пробел) |
+| I-3 | `/docs` и `/openapi.json` в production | Low | Medium | Low | документация отключается при `ENVIRONMENT=production`; приложение собирается на обычном FastAPI | `app/main.py`; `tests/test_production_mode.py` |
 | I-4 | Публичный `/metrics` | Medium | Low | Low | только стандартные HTTP-метрики, эндпоинт исключён из схемы; ограничение — этап 5 | `app/main.py`; `tests/test_metrics.py` |
 | I-5 | PII в ответах API | Low | Medium | Low | `UserRead` без пароля; список пользователей — только admin | `app/schemas/user.py`, `app/api/v1/endpoints/users.py`; `tests/test_owasp_auth.py`, `tests/test_owasp_rbac.py` |
 | I-6 | Уязвимости базового образа и пакетов | High | High | **High** | Trivy, SBOM, non-root, waivers с owner/expiry; 53 HIGH без фикса | `.github/workflows/security.yml`, `security-waivers.yaml`, `Dockerfile`; `tests/test_release_gate.py` (PR #6) |
@@ -181,7 +181,7 @@ Low — остальные комбинации.
 | ID | Угроза | P | I | Риск | Контроль | Код и тест |
 |---|---|---|---|---|---|---|
 | E-1 | Обход RBAC и получение admin-функций | Low | High | Medium | `require_roles`, роль из БД, default `user`, admin-only ручки | `app/api/deps.py`, `app/api/v1/endpoints/users.py`; `tests/test_owasp_rbac.py` |
-| E-2 | Деактивированный пользователь продолжает работать по access-токену | Low | Medium | Low | `is_active` проверяется на каждом запросе; TTL access — 15 минут | `app/api/deps.py`, `app/services/auth_service.py`; теста нет (пробел) |
+| E-2 | Деактивированный пользователь продолжает работать по access-токену | Low | Medium | Low | `is_active` проверяется на каждом запросе; TTL access — 15 минут | `app/api/deps.py`, `app/services/auth_service.py`; `tests/test_owasp_auth.py` |
 | E-3 | Компрометация admin-аккаунта | Medium | High | **High** | Argon2id, rate limit, короткий access TTL; MFA и аудит отсутствуют | `app/core/security.py`, `app/core/rate_limit.py`; частично `tests/test_owasp_auth.py` |
 
 ### 6.7 Supply Chain
@@ -205,15 +205,16 @@ Low — остальные комбинации.
 | R-08 | Нет лимита размера тела запроса на уровне приложения | Рассчитываем на reverse proxy | `client_max_body_size`, лимит в ASGI | 5 |
 | R-09 | `/metrics` публичен | Ограничение запланировано на этап 5 | Внутренняя сеть/отдельный порт/auth | 5 |
 | R-10 | Нет семейного отзыва refresh-токенов при reuse | Ротация отзывает только конкретный токен | `family_id` + отзыв всей семьи + алерт | 4/5 |
-| R-11 | Нет теста на отключение docs в production | Проверяется только вручную | Negative-тест конфигурации | 3 |
 
 Закрыто в ходе ревью:
 
 - **R-01** (timing-энумерация email) — dummy-verify в `app/services/auth_service.py`,
   тест `test_unknown_email_still_verifies_password`.
-- **R-12** (нет теста на деактивированного пользователя) — тест
-  `test_login_inactive_user_returns_403`; сценарий с уже выданным access-токеном
-  остаётся в E-2.
+- **R-11** (docs в production) — production-сборка на обычном FastAPI без
+  `/docs` и `/openapi.json`, тест `test_docs_and_openapi_disabled_in_production`.
+- **R-12** (нет теста на деактивированного пользователя) — тесты
+  `test_login_inactive_user_returns_403` и
+  `test_deactivated_user_access_token_rejected`.
 
 ## 8. Трассировка
 
@@ -221,9 +222,9 @@ Low — остальные комбинации.
 тестом. Полная матрица «риск → требование ASVS → контроль → тест → результат»
 ведётся в отдельном документе `docs/traceability-matrix.md` (задача 1.4).
 
-Из 25 угроз 20 покрыты автоматическими тестами. Организационные и
-инфраструктурные пробелы (аудит, MFA, SIEM, pinning, proxy) вынесены в
-раздел 7 и должны попасть в риск-регистр (задача 1.6).
+Из 25 угроз 21 покрыта автоматическими тестами (13 полностью, 8 частично);
+4 инфраструктурных пробела (T-5, R-1, R-2, SC-2) вынесены в раздел 7 и должны
+попасть в риск-регистр (задача 1.6).
 
 ## 9. Пересмотр
 
