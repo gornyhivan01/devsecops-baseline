@@ -132,6 +132,8 @@ slowapi, а не отдельным middleware; превышение даёт `4
 erDiagram
     USERS ||--o{ ITEMS : owns
     USERS ||--o{ REFRESH_TOKENS : has
+    USERS ||--o{ AUDIT_LOG : actor
+    USERS ||--o{ AUDIT_LOG : target
 
     USERS {
         uuid id PK
@@ -163,6 +165,19 @@ erDiagram
         string replaced_by_jti
         timestamptz created_at
     }
+
+    AUDIT_LOG {
+        uuid id PK
+        timestamptz created_at
+        string event
+        string outcome
+        uuid actor_id FK
+        uuid target_user_id FK
+        string email
+        string ip_address
+        string user_agent
+        json details
+    }
 ```
 
 | Таблица | Ключевые ограничения | Назначение |
@@ -170,6 +185,7 @@ erDiagram
 | `users` | `email` unique; `role` ∈ `admin/user/auditor`; `is_active` | учётные записи и RBAC |
 | `items` | `owner_id → users.id ON DELETE CASCADE` | пользовательский ресурс |
 | `refresh_tokens` | `jti` unique; `token_hash` unique; `user_id → users.id ON DELETE CASCADE` | refresh-сессии, ротация, отзыв |
+| `audit_log` | `event`, `outcome`; `actor_id`/`target_user_id → users.id ON DELETE SET NULL` | события auth/authz/admin, IP и user-agent |
 
 Пароль хранится только как Argon2id-хеш. Refresh-токен хранится только как
 SHA-256-хеш: по базе нельзя восстановить действующий токен.
@@ -280,6 +296,9 @@ sequenceDiagram
 
 ### 8.3 Защищённый запрос
 
+Все события входа, ротации, выхода, отказов RBAC и изменений пользователя
+администратором пишутся в `audit_log` и structlog (`app/services/audit_service.py`).
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -317,6 +336,7 @@ sequenceDiagram
 | Security headers | CSP, HSTS, nosniff, DENY, no-store | `tests/test_security_headers.py` |
 | CORS | явный allow-list | `tests/test_security_headers.py` |
 | Логи | structlog JSON + redaction | `tests/test_owasp_logging.py` |
+| Аудит | `audit_log` + structlog: auth/authz/admin, IP и user-agent | `tests/test_audit.py` |
 | Метрики и health | Instrumentator, `/health/live`, `/health/ready` | `tests/test_metrics.py`, `tests/test_health.py` |
 | SSRF | сервис не делает исходящих запросов; helper с проверкой IP | `tests/test_ssrf.py` |
 | Контейнер | multi-stage, non-root, HEALTHCHECK | CI-сборка, Trivy (PR #6) |

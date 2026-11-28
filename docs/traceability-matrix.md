@@ -20,8 +20,8 @@
 | 🟡 | Контроль есть, но остаётся residual risk |
 | ⬜ | Прямого контроля/теста нет — пробел, нужен план |
 
-**Сводка:** 25 угроз; ✅ 13, 🟡 8, ⬜ 4. С тестом связано 21 угроза (13 полностью,
-8 частично); у 4 угроз прямого теста нет.
+**Сводка:** 25 угроз; ✅ 14, 🟡 9, ⬜ 2. С тестом связано 23 угрозы (14 полностью,
+9 частично); у 2 угроз прямого теста нет.
 
 ## 2. Матрица
 
@@ -35,8 +35,8 @@
 | T-3 SQL-инъекция | V1.2.4, V2.2.1 | SQLAlchemy, параметризованный `ilike` | `tests/test_owasp_injection.py` | ✅ |
 | T-4 Подмена `role`/`sub` в JWT | V9.1.1, V8.3.2 | Подпись, роль из БД, `is_active` | `tests/test_owasp_crypto.py`, `tests/test_owasp_rbac.py` | ✅ |
 | T-5 Изменение `refresh_tokens` в БД | V8.2.2, V14.2.2 | Доступ к БД вне приложения; хеш токена | — (инфраструктурный контроль) | ⬜ |
-| R-1 Нет доказательств действий admin | V16.3.1, V16.3.2 | structlog; отдельного аудита нет | — (redaction покрыт `test_owasp_logging.py`) | ⬜ |
-| R-2 Инцидент не замечают | V16.3.1, V16.3.2, V16.5.1 | Метрики и health; SIEM/алертов нет | — (метрики покрыты `test_metrics.py`) | ⬜ |
+| R-1 Нет доказательств действий admin | V16.3.1, V16.3.2 | `audit_log` + structlog, события auth/authz/admin | `tests/test_audit.py` | ✅ |
+| R-2 Инцидент не замечают | V16.3.1, V16.3.2, V16.5.1 | События аудита есть; SIEM/алертов нет | `tests/test_audit.py`, `tests/test_metrics.py` | 🟡 |
 | I-1 Энумерация пользователей | V6.3.8 | Единый `401`, `404`, dummy-verify | `tests/test_owasp_auth.py`, `tests/test_owasp_rbac.py` | ✅ |
 | I-2 Секреты/PII в логах | V16.2.5 | Redaction password/token/authorization | `tests/test_owasp_logging.py` | ✅ |
 | I-3 Docs/OpenAPI в production | V13.4.2 | В production — обычный FastAPI без docs | `tests/test_production_mode.py` | ✅ |
@@ -58,8 +58,6 @@
 | Угроза | Чего не хватает | План | Приоритет |
 |---|---|---|---|
 | T-5 | Контроль доступа к БД и аудит изменений | Отдельный DBA-доступ, шифрование at rest, аудит БД | P2 |
-| R-1 | Аудит действий admin и auth-событий | Таблица `audit_log` + события login/logout/role change | P1 |
-| R-2 | Сбор, алертинг и SIEM | Prometheus-скрейпинг, дашборды, alert rules, отправка логов | P2 |
 | SC-2 | Pinning actions по SHA и базового образа по digest | SHA-pinning + Dependabot/Renovate | P1 |
 
 ## 4. Частичные покрытия
@@ -72,7 +70,8 @@
 | D-1 | Нет trusted-proxy и общего Redis-хранилища лимитов | Настройка proxy + Redis |
 | D-2 | Нет лимита размера тела на уровне приложения | `client_max_body_size`/ASGI-лимит |
 | D-3 | Нет явных pool size/timeout | Настройки пула и таймауты |
-| E-3 | Нет MFA и аудита admin-действий | MFA (этап 7+), audit log (P1) |
+| E-3 | Нет MFA | MFA (этап 7+); аудит admin-действий уже есть |
+| R-2 | Нет SIEM, дашбордов и алертов по событиям аудита | Сбор логов + alert rules (этап 7) |
 | SC-3 | Gitleaks-демо и локальный тест не автоматизированы | Демо-сценарий secret leak (P1) |
 
 ## 5. Поддержание матрицы

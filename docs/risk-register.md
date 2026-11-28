@@ -1,0 +1,75 @@
+# Реестр рисков
+
+| Параметр | Значение |
+|---|---|
+| Проект | DevSecOps Baseline — эталонный FastAPI-сервис |
+| Версия документа | 1.0 |
+| Дата | 2026-11-28 |
+| Владелец | `gornyhivan01` |
+| Связанные документы | [Модель угроз](threat-model.md), [ASVS](asvs-compliance.md), [Трассировка](traceability-matrix.md), [Журнал решений](decision-log.md) |
+
+## 1. Методика
+
+Риск оценивается по вероятности (P) и влиянию (I): Low / Medium / High.
+Уровень: **High** — P Medium/High и I High; **Medium** — сочетание Medium/High;
+**Low** — остальные комбинации.
+
+Для принятого риска обязательны владелец, обоснование и срок пересмотра.
+Просроченное принятие риска считается открытым. Реестр пересматривается
+ежеквартально, перед релизом/handover и при истечении waiver.
+
+## 2. Сводка
+
+| Статус | Кол-во |
+|---|---|
+| Закрыт | 4 |
+| Принят (с ограничением) | 3 |
+| Открыт / запланирован | 17 |
+| **Всего** | **24** |
+
+## 3. Риски
+
+| ID | Риск | Источник | P | I | Уровень | Меры | Владелец | Статус / триггер |
+|---|---|---|---|---|---|---|---|---|
+| R-01 | Timing-энумерация email при логине | Threat model I-1 | High | High | **High** | dummy-verify Argon2id, единый `401` | gornyhivan01 | **Закрыт** (PR #9, `test_unknown_email_still_verifies_password`) |
+| R-02 | Нет MFA и сброса пароля | Threat model E-3 | High | High | **High** | Argon2id, rate limit, аудит; MFA — этап 7+ | gornyhivan01 | **Принят** до этапа 7 |
+| R-03 | Нет аудита действий admin/auth | Threat model R-1 | Medium | Medium | Medium | `audit_log` + structlog, события auth/authz/admin | gornyhivan01 | **Закрыт** (`tests/test_audit.py`) |
+| R-04 | Rate limit в памяти и по IP proxy | Threat model D-1 | Medium | Medium | Medium | Redis, trusted-proxy конфигурация | gornyhivan01 | Открыт, этап 5 |
+| R-05 | 53 HIGH без исправления в Debian 13 | Threat model I-6 | High | High | **High** | Trivy, SBOM, waivers до 2027-02-28 | gornyhivan01 | **Принят** до 2027-02-28 |
+| R-06 | HS256 с общим секретом | Threat model S-2 | Low | High | Medium | RS256/keyless, ротация ключей | gornyhivan01 | Открыт, этап 6 |
+| R-07 | Actions и базовый образ не закреплены по SHA/digest | Threat model SC-2 | Medium | High | **High** | SHA-pinning, Dependabot/Renovate | gornyhivan01 | Открыт, этап 4/6 |
+| R-08 | Нет лимита размера тела запроса | Threat model D-2 | Medium | Medium | Medium | `client_max_body_size`, ASGI-лимит | gornyhivan01 | Открыт, этап 5 |
+| R-09 | `/metrics` публичен | Threat model I-4 | Medium | Low | Low | Внутренняя сеть/отдельный порт/auth | gornyhivan01 | Открыт, этап 5 |
+| R-10 | Нет семейного отзыва refresh-токенов | Threat model S-3 | Medium | High | **High** | `family_id`, отзыв семьи, алерт | gornyhivan01 | Открыт, этап 4/5 |
+| R-11 | Docs/OpenAPI в production | Threat model I-3 | Low | Medium | Low | Production-сборка без docs | gornyhivan01 | **Закрыт** (`test_production_mode.py`) |
+| R-12 | Нет тестов на деактивированного пользователя | Threat model E-2 | Low | Medium | Low | Тесты login/access-token | gornyhivan01 | **Закрыт** (`test_owasp_auth.py`) |
+| R-13 | Нет SIEM/алертов по событиям аудита | Threat model R-2 | Medium | Medium | Medium | Отправка логов, alert rules | gornyhivan01 | Открыт, этап 7 |
+| A-01 | Нет проверки пароля по top-3000/утечкам (V6.2.4) | ASVS | Medium | Medium | Medium | Список/сервис проверки при регистрации | gornyhivan01 | Открыт, P1 |
+| A-02 | Нет inactivity timeout (V7.3.1) | ASVS | Low | Medium | Low | Настройка абсолютного и inactivity TTL | gornyhivan01 | Открыт, P2 |
+| A-03 | `jti` — UUID4, не CSPRNG (V11.5.1) | ASVS | Low | Medium | Low | `secrets.token_urlsafe` | gornyhivan01 | Открыт, P1 |
+| A-04 | `DEBUG=true` не запрещён в production (V13.4.2) | ASVS | Low | Medium | Low | Валидация настроек при старте | gornyhivan01 | Открыт, P1 |
+| A-05 | Секреты в env, без Vault (V13.3.1) | ASVS | Low | High | Medium | Secret manager/Vault | gornyhivan01 | Открыт, P3 |
+| A-06 | Нет last-resort error handler (V16.5.1) | ASVS | Low | Medium | Low | Кастомный обработчик 500 | gornyhivan01 | Открыт, P2 |
+| P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; вернуть 1 перед handover | gornyhivan01 | **Принят** до handover |
+| P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Решение: private или обоснованное исключение | gornyhivan01 | Открыт |
+| P-03 | `scan` может не быть в required checks | Process | Medium | Medium | Medium | Добавить `scan` в ruleset | gornyhivan01 | Открыт, P1 |
+| P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | Вынос после появления второго потребителя | gornyhivan01 | Запланирован |
+| P-05 | Нет 4 демо (secret/SCA/SAST/waiver) | Roadmap 3.2 | Low | Low | Low | Подготовить демо-сценарии | gornyhivan01 | Запланирован, P1 |
+
+## 4. Приоритеты закрытия
+
+| Приоритет | Риски | Действие |
+|---|---|---|
+| P1 | A-01, A-03, A-04, P-03 | Проверка паролей, CSPRNG для `jti`, запрет debug в production, `scan` в ruleset |
+| P2 | R-04, R-08, R-09, R-10, R-13, A-02, A-06, P-05 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, SIEM, inactivity timeout, error handler, демо |
+| P3 | R-06, R-07, A-05, P-04 | RS256/keyless, SHA/digest pinning, Vault, reusable workflow |
+| Handover | P-01, P-02 | Вернуть `Required approvals=1`, решить private/public |
+
+## 5. Пересмотр
+
+- ежеквартально;
+- перед каждым релизом и handover;
+- при истечении waiver (R-05 — 2027-02-28);
+- при изменении модели угроз, ASVS-профиля или архитектуры.
+
+Изменения реестра фиксируются в [журнале решений](decision-log.md).

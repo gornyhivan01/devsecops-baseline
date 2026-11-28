@@ -154,8 +154,8 @@ Low — остальные комбинации.
 
 | ID | Угроза | P | I | Риск | Контроль | Код и тест |
 |---|---|---|---|---|---|---|
-| R-1 | Нет доказательств действий администратора (смена роли, деактивация) | Medium | Medium | Medium | structlog JSON с redaction; отдельного неизменяемого аудита нет | `app/core/logging.py`; `tests/test_owasp_logging.py` (только redaction) |
-| R-2 | Инцидент не замечают: нет scraping, дашбордов и алертов | Medium | Medium | Medium | `/metrics`, `/health/live`, `/health/ready`; наблюдаемость — этап 7 | `app/main.py`, `app/api/v1/endpoints/health.py`; `tests/test_metrics.py`, `tests/test_health.py` |
+| R-1 | Нет доказательств действий администратора (смена роли, деактивация) | Medium | Medium | Medium | `audit_log` + structlog: события auth/admin с actor, target, IP | `app/services/audit_service.py`, `app/api/v1/endpoints/users.py`; `tests/test_audit.py` |
+| R-2 | Инцидент не замечают: нет scraping, дашбордов и алертов | Medium | Medium | Medium | события аудита, `/metrics`, `/health/*`; SIEM/алертов нет | `app/services/audit_service.py`, `app/main.py`; `tests/test_audit.py`, `tests/test_metrics.py` |
 
 ### 6.4 Information Disclosure (раскрытие информации)
 
@@ -182,7 +182,7 @@ Low — остальные комбинации.
 |---|---|---|---|---|---|---|
 | E-1 | Обход RBAC и получение admin-функций | Low | High | Medium | `require_roles`, роль из БД, default `user`, admin-only ручки | `app/api/deps.py`, `app/api/v1/endpoints/users.py`; `tests/test_owasp_rbac.py` |
 | E-2 | Деактивированный пользователь продолжает работать по access-токену | Low | Medium | Low | `is_active` проверяется на каждом запросе; TTL access — 15 минут | `app/api/deps.py`, `app/services/auth_service.py`; `tests/test_owasp_auth.py` |
-| E-3 | Компрометация admin-аккаунта | Medium | High | **High** | Argon2id, rate limit, короткий access TTL; MFA и аудит отсутствуют | `app/core/security.py`, `app/core/rate_limit.py`; частично `tests/test_owasp_auth.py` |
+| E-3 | Компрометация admin-аккаунта | Medium | High | **High** | Argon2id, rate limit, аудит admin-действий; MFA отсутствует | `app/core/security.py`, `app/core/rate_limit.py`, `app/services/audit_service.py`; частично `tests/test_owasp_auth.py`, `tests/test_audit.py` |
 
 ### 6.7 Supply Chain
 
@@ -197,7 +197,6 @@ Low — остальные комбинации.
 | ID | Пробел | Почему остаётся | План | Этап |
 |---|---|---|---|---|
 | R-02 | Нет MFA и сброса пароля | Вне скоупа этапа 1 | TOTP/WebAuthn, reset по email | 7+ |
-| R-03 | Нет отдельного аудита действий admin | structlog не является неизменяемым аудитом | Таблица `audit_log` + события | 4 |
 | R-04 | Rate limit в памяти процесса и по IP прокси | Нет Redis и trusted-proxy конфигурации | Redis, `X-Forwarded-For` только от доверенного proxy | 5 |
 | R-05 | 53 HIGH без исправления в Debian 13 | Нет патча upstream | Waivers до 2027-02-28, пересмотр при обновлении образа | 4 |
 | R-06 | HS256 с общим секретом | Проще для старта | RS256/keyless + ротация | 6 |
@@ -205,11 +204,14 @@ Low — остальные комбинации.
 | R-08 | Нет лимита размера тела запроса на уровне приложения | Рассчитываем на reverse proxy | `client_max_body_size`, лимит в ASGI | 5 |
 | R-09 | `/metrics` публичен | Ограничение запланировано на этап 5 | Внутренняя сеть/отдельный порт/auth | 5 |
 | R-10 | Нет семейного отзыва refresh-токенов при reuse | Ротация отзывает только конкретный токен | `family_id` + отзыв всей семьи + алерт | 4/5 |
+| R-13 | Нет SIEM и алертов по событиям аудита | События пишутся в БД и stdout, но не собираются и не алертятся | Отправка логов в SIEM, alert rules | 7 |
 
 Закрыто в ходе ревью:
 
 - **R-01** (timing-энумерация email) — dummy-verify в `app/services/auth_service.py`,
   тест `test_unknown_email_still_verifies_password`.
+- **R-03** (отсутствие аудита) — `AuditService` пишет события auth/authz/admin
+  в `audit_log` и structlog, тесты `tests/test_audit.py`.
 - **R-11** (docs в production) — production-сборка на обычном FastAPI без
   `/docs` и `/openapi.json`, тест `test_docs_and_openapi_disabled_in_production`.
 - **R-12** (нет теста на деактивированного пользователя) — тесты
@@ -222,9 +224,9 @@ Low — остальные комбинации.
 тестом. Полная матрица «риск → требование ASVS → контроль → тест → результат»
 ведётся в отдельном документе `docs/traceability-matrix.md` (задача 1.4).
 
-Из 25 угроз 21 покрыта автоматическими тестами (13 полностью, 8 частично);
-4 инфраструктурных пробела (T-5, R-1, R-2, SC-2) вынесены в раздел 7 и должны
-попасть в риск-регистр (задача 1.6).
+Из 25 угроз 23 покрыты автоматическими тестами (14 полностью, 9 частично);
+2 инфраструктурных пробела (T-5, SC-2) вынесены в раздел 7 и должны попасть в
+риск-регистр (задача 1.6).
 
 ## 9. Пересмотр
 

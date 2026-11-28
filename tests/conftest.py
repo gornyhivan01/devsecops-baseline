@@ -33,7 +33,7 @@ from httpx import ASGITransport, AsyncClient  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_engine, get_session_factory  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Item, RefreshToken, User  # noqa: E402
+from app.models import AuditLog, Item, RefreshToken, User  # noqa: E402
 
 
 @pytest_asyncio.fixture(scope="session", autouse=True)
@@ -49,7 +49,7 @@ async def _clean_tables() -> None:
     """Очищает таблицы перед каждым тестом (порядок важен из-за FK)."""
     factory = get_session_factory()
     async with factory() as session:
-        for model in (Item, RefreshToken, User):
+        for model in (AuditLog, Item, RefreshToken, User):
             await session.execute(model.__table__.delete())
         await session.commit()
 
