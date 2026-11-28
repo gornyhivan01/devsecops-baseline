@@ -7,7 +7,7 @@
 | Дата | 2026-11-28 |
 | Статус | черновик для ревью |
 | Методика | STRIDE + DFD (Data Flow Diagram) |
-| Связанные документы | [Архитектура](architecture.md), [OWASP Top 10](owasp-top10.md), [Security Baseline](../README-SECURITY.md) |
+| Связанные документы | [Архитектура](architecture.md), [OWASP Top 10](owasp-top10.md), [Data Policy](data-policy.md), [Security Baseline](../README-SECURITY.md) |
 
 > Примечание: `README-SECURITY.md` и `.github/workflows/security.yml` появляются
 > в `main` после мержа PR #6; на ветке документации ссылка может быть недоступна.

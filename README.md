@@ -424,7 +424,8 @@ uv run mypy app            # строгая проверка типов (strict)
 │   └── main.py                   # сборка приложения, middleware, метрики
 ├── docs/
 │   ├── architecture.md           # C4, ERD, RBAC, ADR
-│   ├── asvs-compliance.md        # 38 требований ASVS 5.0.0
+│   ├── asvs-compliance.md        # 41 требование ASVS 5.0.0
+│   ├── data-policy.md            # классификация, retention, GDPR
 │   ├── decision-log.md           # журнал решений и исключений
 │   ├── risk-register.md          # реестр рисков и приоритеты
 │   ├── threat-model.md           # STRIDE, DFD, риски

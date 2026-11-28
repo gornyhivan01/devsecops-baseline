@@ -423,5 +423,6 @@ flowchart LR
 
 - [Модель угроз](threat-model.md)
 - [OWASP Top 10](owasp-top10.md)
+- [Data Policy](data-policy.md)
 - [Security Baseline](../README-SECURITY.md)
 - [План этапов](../README.md#план-этапов)
