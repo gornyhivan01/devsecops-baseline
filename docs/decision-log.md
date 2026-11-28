@@ -21,6 +21,7 @@
 | ADR-010 | 2026-11-28 | Required approvals = 0 на период разработки | действует |
 | ADR-011 | 2026-11-28 | P1 hardening: blocklist паролей, CSPRNG jti, запрет DEBUG в production | принято |
 | ADR-012 | 2026-11-28 | Data policy: классификация, retention, GDPR-маппинг | принято |
+| ADR-013 | 2026-11-28 | DSR: self-deletion/export и retention refresh/audit | принято |
 
 ## ADR-001. Стек: FastAPI + async SQLAlchemy 2.0 + PostgreSQL
 
@@ -294,3 +295,32 @@ V14.1.2 закрыты, V14.2.7 остаётся частичным до поя�
 
 **Ссылки.** [data-policy.md](data-policy.md), [ASVS](asvs-compliance.md),
 [risk-register.md](risk-register.md).
+
+## ADR-013. DSR: self-deletion/export и retention refresh/audit
+
+**Контекст.** В data policy и реестре рисков оставались D-01 (нет удаления
+аккаунта/экспорта) и D-02 (нет очистки refresh/audit). Это блокировало GDPR
+Art. 15/17/20 и retention-требования.
+
+**Решение.**
+
+1. **`DELETE /users/me`** — удаление собственного аккаунта с подтверждением
+   текущего пароля. Items и refresh-токены удаляются каскадно; audit-записи
+   пользователя анонимизируются (`email`, `actor_id`, `target_user_id` → NULL),
+   событие `user.deleted` сохраняется без PII.
+2. **`GET /users/me/export`** — JSON с профилем и items; событие
+   `user.exported` фиксируется в аудите.
+3. **`RetentionService`** — удаляет refresh-токены (expiry + 7 дней) и
+   audit-логи (180 дней). CLI: `python -m app.management.retention`.
+   Workflow `retention.yml` запускается ежедневно; требуются секреты
+   `RETENTION_DATABASE_URL` и `RETENTION_SECRET_KEY`.
+
+**Последствия.** Технические риски D-05/D-06 закрыты. Остаются организационные
+D-01 (формальный DSR-процесс) и D-02 (внешний сбор/retention логов), а также
+D-03/D-04. Application-логи приложение не хранит — их retention responsibility
+внешнего сборщика.
+
+**Ссылки.** `app/api/v1/endpoints/users.py`,
+`app/services/retention_service.py`, `app/management/retention.py`,
+`tests/test_dsr.py`, `tests/test_retention.py`,
+[data-policy.md](data-policy.md).

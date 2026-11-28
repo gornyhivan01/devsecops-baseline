@@ -22,10 +22,10 @@
 
 | Статус | Кол-во |
 |---|---|
-| Закрыт | 7 |
+| Закрыт | 10 |
 | Принят (с ограничением) | 3 |
-| Открыт / запланирован | 18 |
-| **Всего** | **28** |
+| Открыт / запланирован | 17 |
+| **Всего** | **30** |
 
 ## 3. Риски
 
@@ -52,20 +52,22 @@
 | A-06 | Нет last-resort error handler (V16.5.1) | ASVS | Low | Medium | Low | Кастомный обработчик 500 | gornyhivan01 | Открыт, P2 |
 | P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; вернуть 1 перед handover | gornyhivan01 | **Принят** до handover |
 | P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Решение: private или обоснованное исключение | gornyhivan01 | Открыт |
-| P-03 | `scan` может не быть в required checks | Process | Medium | Medium | Medium | Добавить `scan` в ruleset | gornyhivan01 | Открыт, P1 |
+| P-03 | `scan` может не быть в required checks | Process | Medium | Medium | Medium | `scan` добавлен в ruleset | gornyhivan01 | **Закрыт** (проверено) |
 | P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | Вынос после появления второго потребителя | gornyhivan01 | Запланирован |
 | P-05 | Нет 4 демо (secret/SCA/SAST/waiver) | Roadmap 3.2 | Low | Low | Low | Подготовить демо-сценарии | gornyhivan01 | Запланирован, P1 |
-| D-01 | Нет удаления аккаунта, экспорта и процесса DSR (Art. 17/20) | Data policy | Medium | High | **High** | `DELETE /users/me`, export, redaction audit | gornyhivan01 | Открыт, P1 |
-| D-02 | Нет планировщика retention для refresh/audit/логов | Data policy | Medium | Medium | Medium | worker/cron: 7 / 180 / 30 дней | gornyhivan01 | Открыт, P1 |
+| D-01 | Нет формального DSR-процесса (SLA, ответственный) | Data policy | Medium | High | **High** | Регламент ответа на запросы, шаблоны | gornyhivan01 | Открыт, P2 |
+| D-02 | Нет внешнего сбора и retention логов | Data policy | Medium | Medium | Medium | Настроить сборщик логов и 30-дневный retention | gornyhivan01 | Открыт, P2 |
 | D-03 | Нет encryption at rest и политики backup | Data policy | Low | High | Medium | disk encryption, backup 30 дней | gornyhivan01 | Открыт, P2 |
 | D-04 | Нет privacy notice и breach runbook | Data policy | Low | Medium | Low | privacy notice, incident runbook | gornyhivan01 | Открыт, P2 |
+| D-05 | Нет удаления аккаунта и экспорта (DSR) | Data policy | Medium | High | **High** | `DELETE /users/me`, `GET /users/me/export`, анонимизация аудита | gornyhivan01 | **Закрыт** (`tests/test_dsr.py`) |
+| D-06 | Нет автоматической очистки refresh/audit | Data policy | Medium | Medium | Medium | `RetentionService`, CLI, `retention.yml` | gornyhivan01 | **Закрыт** (`tests/test_retention.py`) |
 
 ## 4. Приоритеты закрытия
 
 | Приоритет | Риски | Действие |
 |---|---|---|
-| P1 | D-01, D-02, P-03 | Удаление аккаунта/DSR, retention-планировщик, `scan` в ruleset |
-| P2 | R-04, R-08, R-09, R-10, R-13, A-02, A-06, P-05, D-03, D-04 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, SIEM, inactivity timeout, error handler, демо, encryption at rest, privacy notice |
+| P1 | — | все P1 закрыты (`scan` добавлен) |
+| P2 | R-04, R-08, R-09, R-10, R-13, A-02, A-06, P-05, D-01, D-02, D-03, D-04 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, SIEM, inactivity timeout, error handler, демо, DSR-процесс, сбор логов, encryption at rest, privacy notice |
 | P3 | R-06, R-07, A-05, P-04 | RS256/keyless, SHA/digest pinning, Vault, reusable workflow |
 | Handover | P-01, P-02 | Вернуть `Required approvals=1`, решить private/public |
 

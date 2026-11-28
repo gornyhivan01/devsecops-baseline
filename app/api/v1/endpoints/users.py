@@ -8,15 +8,21 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Request, status
-from sqlalchemy import select
+from fastapi import APIRouter, Body, Depends, HTTPException, Path, Request, status
+from sqlalchemy import or_, select, update
 
 from app.api.deps import CurrentUser, DbSession, require_roles
 from app.api.responses import FORBIDDEN, NOT_FOUND, UNAUTHORIZED, VALIDATION, merge
+from app.core.security import verify_password
+from app.models.audit import AuditLog
+from app.models.item import Item
 from app.models.user import User, UserRole
-from app.schemas.user import UserRead, UserUpdate
+from app.schemas.common import Message
+from app.schemas.item import ItemRead
+from app.schemas.user import DeleteAccountRequest, UserExport, UserRead, UserUpdate
 from app.services.audit_service import AuditService
 
 router = APIRouter()
@@ -71,6 +77,108 @@ async def update_me(
             details={"fields": changed},
         )
     return UserRead.model_validate(current_user)
+
+
+@router.get(
+    "/me/export",
+    response_model=UserExport,
+    summary="Экспорт своих данных (DSR)",
+    description="""Возвращает профиль и все items пользователя в JSON.
+
+Ручка поддерживает право на доступ и переносимость данных (GDPR Art. 15/20).
+Факт экспорта фиксируется в аудите.
+""",
+    responses=merge(UNAUTHORIZED),
+)
+async def export_me(
+    db: DbSession,
+    current_user: CurrentUser,
+    request: Request,
+) -> UserExport:
+    """Экспортирует профиль и items текущего пользователя."""
+    result = await db.execute(
+        select(Item).where(Item.owner_id == current_user.id).order_by(Item.created_at)
+    )
+    items = [ItemRead.model_validate(item) for item in result.scalars().all()]
+    exported_at = datetime.now(timezone.utc)
+
+    await AuditService(db).record(
+        "user.exported",
+        "success",
+        actor_id=current_user.id,
+        target_user_id=current_user.id,
+        email=current_user.email,
+        request=request,
+        details={"items": len(items)},
+    )
+
+    return UserExport(
+        user=UserRead.model_validate(current_user),
+        items=items,
+        exported_at=exported_at,
+    )
+
+
+@router.delete(
+    "/me",
+    response_model=Message,
+    summary="Удалить свой аккаунт",
+    description="""Удаляет аккаунт, все items и refresh-токены.
+
+Для подтверждения требуется текущий пароль. Audit-записи, связанные с
+пользователем, анонимизируются: email и ссылки на пользователя обнуляются,
+события сохраняются для безопасности.
+""",
+    responses=merge(UNAUTHORIZED, FORBIDDEN, VALIDATION),
+)
+async def delete_me(
+    data: Annotated[DeleteAccountRequest, Body(description="Подтверждение паролем")],
+    db: DbSession,
+    current_user: CurrentUser,
+    request: Request,
+) -> Message:
+    """Удаляет собственный аккаунт после повторной проверки пароля."""
+    if not verify_password(data.password, current_user.hashed_password):
+        await AuditService(db).record(
+            "user.deleted",
+            "failure",
+            actor_id=current_user.id,
+            target_user_id=current_user.id,
+            email=current_user.email,
+            request=request,
+            details={"reason": "invalid_password"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid password",
+        )
+
+    user_id = current_user.id
+    email = current_user.email
+
+    # Анонимизируем аудит до удаления: FK и email не должны указывать на PII.
+    await db.execute(
+        update(AuditLog)
+        .where(
+            or_(
+                AuditLog.actor_id == user_id,
+                AuditLog.target_user_id == user_id,
+                AuditLog.email == email,
+            )
+        )
+        .values(email=None, actor_id=None, target_user_id=None)
+    )
+
+    await db.delete(current_user)
+    await db.commit()
+
+    await AuditService(db).record(
+        "user.deleted",
+        "success",
+        request=request,
+        details={"user_id": str(user_id), "self": True},
+    )
+    return Message(detail="Account deleted")
 
 
 @router.get(
