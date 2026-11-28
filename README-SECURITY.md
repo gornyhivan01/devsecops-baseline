@@ -31,7 +31,10 @@
 В GitHub:
 
 1. Открыть **Actions**.
-2. Выбрать workflow **Security Baseline** (`security.yml`).
+2. Выбрать один из workflow:
+   - **Security Baseline** (`security.yml`) — собственный pipeline baseline;
+   - **Reusable Security Scan** (`reusable-scan.yml`) — вызов
+     `devsecops-workflows@v1.0.0`.
 3. Открыть нужный run — PR или push в `main`.
 4. Внизу страницы run скачать артефакт **`security-reports-<run_id>`**.
 5. В архиве:
@@ -41,8 +44,9 @@
    - `pip-audit.json`, `trivy.json`, `checkov.json` — SCA/IaC/container;
    - `sbom.cdx.json`, `sbom.spdx.json` — SBOM.
 
-Логи job **`scan`** тоже показывают вывод Bandit/Semgrep, но JSON-отчёт удобнее
-для разбора. Быстрый просмотр:
+Логи job **`scan`** (или **`reusable-scan`** для внешнего workflow) тоже
+показывают вывод Bandit/Semgrep, но JSON-отчёт удобнее для разбора. Быстрый
+просмотр:
 
 ```bash
 jq '.results[] | {test_id, issue_text, filename, line_number, severity: .issue_severity}' \
@@ -53,7 +57,9 @@ jq '.results[] | {check_id, path, line: .start.line, severity: .extra.severity}'
 ```
 
 Если артефакта нет, значит run упал до шага загрузки или истёк срок хранения
-14 дней.
+14 дней. Оба workflow создают артефакты **в `devsecops-baseline`**: reusable
+workflow выполняется в контексте вызывающего run, поэтому в
+`devsecops-workflows` артефактов нет.
 
 ## Waivers
 
@@ -138,6 +144,10 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 - [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows) —
   reusable `workflow_call` для Python-сервисов, версия `v1.0.0`; политика и
   waivers остаются в вызывающем репозитории.
+- `.github/workflows/reusable-scan.yml` — демонстрация реального вызова:
+  запускается на каждом PR и push в `main`, выполняет
+  `devsecops-workflows@v1.0.0` и выгружает **свои** артефакты в
+  `devsecops-baseline`.
 - Подробности: [docs/supply-chain.md](docs/supply-chain.md),
   [docs/reusable-workflow.md](docs/reusable-workflow.md).
 

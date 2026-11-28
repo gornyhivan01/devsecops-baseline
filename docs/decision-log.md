@@ -425,6 +425,9 @@ pip-audit, Checkov, Gitleaks, Docker build, Trivy, Syft SBOM, затем fail-cl
 `security-waivers.yaml`. Для production `uses` и `workflow-ref` закрепляются
 по commit SHA. Если `devsecops-workflows` private, вызывающему нужен токен или
 GitHub App. Для fork PR нужны отдельные ограничения permissions/secrets.
+В baseline добавлен `.github/workflows/reusable-scan.yml` — отдельный workflow,
+который вызывает reusable pipeline на каждом PR и создаёт артефакты в
+`devsecops-baseline`.
 
 **Статус.** Выполнено 2026-11-28; P-04 закрыт.
 

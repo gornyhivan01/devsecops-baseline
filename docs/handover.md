@@ -18,6 +18,7 @@
 | CI | `.github/workflows/ci.yml` |
 | Security pipeline | `.github/workflows/security.yml` |
 | Reusable pipeline | `gornyhivan01/devsecops-workflows@v1.0.0` |
+| Демонстрация вызова | `.github/workflows/reusable-scan.yml` |
 | Release/supply chain | `.github/workflows/release.yml` |
 | Retention | `.github/workflows/retention.yml` + `app/management/retention.py` |
 | Документация | `docs/` (архитектура, угрозы, ASVS, WSTG, data policy, риски, решения) |

@@ -1,0 +1,24 @@
+name: Reusable Security Scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reusable-security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reusable-scan:
+    uses: gornyhivan01/devsecops-workflows/.github/workflows/reusable-security.yml@v1.0.0
+    with:
+      python-version: "3.12"
+      app-path: app
+      dockerfile: Dockerfile
+      waivers-file: security-waivers.yaml
+      workflow-ref: v1.0.0
