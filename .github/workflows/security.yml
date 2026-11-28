@@ -12,16 +12,18 @@ concurrency:
   cancel-in-progress: true
 jobs:
   scan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.3.0
         with:
+          version: "0.13.1"
           enable-cache: true
       - name: Python dependencies from lockfile
         run: |
@@ -70,10 +72,10 @@ jobs:
           syft baseline:${{ github.sha }} -o cyclonedx-json=reports/sbom.cdx.json
           syft baseline:${{ github.sha }} -o spdx-json=reports/sbom.spdx.json
       - name: Security release gate
-        run: python security/release_gate.py reports
+        run: uv run --no-project --python 3.12 --with pyyaml python security/release_gate.py reports --waivers security-waivers.yaml
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: security-reports-${{ github.run_id }}
           path: reports/
@@ -82,18 +84,19 @@ jobs:
   release:
     needs: scan
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Build release image
         run: docker build --pull -t baseline:${{ github.ref_name }} .
       - name: Export release image
         run: docker save baseline:${{ github.ref_name }} | gzip > baseline-image.tar.gz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: release-image-${{ github.ref_name }}
           path: baseline-image.tar.gz
