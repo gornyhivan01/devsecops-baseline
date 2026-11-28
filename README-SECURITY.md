@@ -109,6 +109,8 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 6. Закрепить сторонние actions по commit SHA и базовый образ по digest.
 7. Вынести reusable workflow в отдельный репозиторий (этап 4.1) — после появления
    второго сервиса-потребителя.
+8. Перед handover вернуть `Required approvals = 1` (сейчас 0 на период
+   разработки — ADR-010 в [журнале решений](docs/decision-log.md)).
 
 ## Оговорки
 
