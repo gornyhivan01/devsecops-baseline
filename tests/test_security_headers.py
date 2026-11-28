@@ -1,4 +1,4 @@
-"""OWASP A05: Security Misconfiguration — security-заголовки и CORS."""
+"""OWASP A02: Security Misconfiguration — security-заголовки и CORS."""
 
 from __future__ import annotations
 

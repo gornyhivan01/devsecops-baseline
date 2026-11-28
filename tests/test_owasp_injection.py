@@ -1,4 +1,4 @@
-"""OWASP A03: Injection — параметризованные запросы исключают SQL-инъекции."""
+"""OWASP A05: Injection — параметризованные запросы исключают SQL-инъекции."""
 
 from __future__ import annotations
 

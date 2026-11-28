@@ -1,4 +1,4 @@
-"""OWASP A09: Security Logging and Monitoring Failures — ред-акция секретов."""
+"""OWASP A09: Security Logging and Alerting Failures — ред-акция секретов."""
 
 from __future__ import annotations
 

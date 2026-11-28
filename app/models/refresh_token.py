@@ -1,8 +1,8 @@
 """Модель refresh-токена с ротацией и отзывом.
 
-Покрытие OWASP Top 10 2021:
+Покрытие OWASP Top 10 2025:
 
-- **A07 Identification and Authentication Failures** — refresh-токен хранится в БД
+- **A07 Authentication Failures** — refresh-токен хранится в БД
   только в виде SHA-256 хеша, поддерживает ротацию (старый токен отзывается при
   выпуске нового) и явный отзыв при logout.
 """

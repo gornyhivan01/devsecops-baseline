@@ -1,4 +1,4 @@
-"""OWASP A04: Insecure Design — rate limiting на базе slowapi.
+"""OWASP A06: Insecure Design — rate limiting на базе slowapi.
 
 Проверяется сам механизм ограничения частоты запросов. Для end-to-end теста
 собирается отдельное мини-приложение с жёстким лимитом (основное приложение в
