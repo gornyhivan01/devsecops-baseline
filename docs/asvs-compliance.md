@@ -66,7 +66,7 @@ multi-tenancy. Для неприменимых требований привед
 | V6.2.3 | 1 | Смена пароля требует текущий и новый пароль | ✅ | `PasswordChangeRequest` + `AuthService.change_password`: `app/schemas/auth.py`, `app/services/auth_service.py`; `tests/test_password_change.py` |
 | V6.2.4 | 1 | Проверка пароля по набору минимум top-3000 распространённых паролей | ✅ | Blocklist 4259 значений (SecLists top-3000 + длинные NCSC): `app/core/common_passwords.py`, `app/core/data/common_passwords.txt`; `tests/test_common_passwords.py`, `tests/test_input_validation.py` |
 | V6.3.1 | 1 | Контроли против credential stuffing и brute force | ✅ | Rate limit, Argon2id, единый `401`: `app/api/v1/endpoints/auth.py`, `app/services/auth_service.py`; `tests/test_rate_limit.py`, `tests/test_owasp_auth.py` |
-| V6.3.3 | 2 | MFA или комбинация факторов | ➖ | Вне скоупа этапа 1; MFA запланирована на этап 7+. Сейчас один фактор — пароль |
+| V6.3.3 | 2 | MFA или комбинация факторов | ➖ | MFA вне scope; сейчас один фактор — пароль |
 | V6.3.8 | 3 | Пользователя нельзя вычислить по сообщению, коду или времени ответа | ✅ | Единый `401`, `404` для чужих объектов, dummy-verify Argon2id для неизвестного email: `app/services/auth_service.py`; `tests/test_owasp_auth.py` |
 | V6.4.3 | 2 | Безопасный сброс забытого пароля без обхода MFA | ⬜ | Не реализовано. WSTG-ATHN-09 → gap; план: одноразовый токен, TTL, инвалидация, уведомление |
 

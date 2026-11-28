@@ -16,7 +16,7 @@
 | ADR-005 | 2026-11-28 | Swagger UI и ассеты — локально, без CDN | принято |
 | ADR-006 | 2026-11-28 | Временное снижение required approvals для мержа PR #6 | закрыто |
 | ADR-007 | 2026-11-28 | Dummy-verify для неизвестного email (timing-энумерация) | принято |
-| ADR-008 | 2026-11-28 | Security pipeline: Semgrep, Syft, waivers; reusable — позже | принято |
+| ADR-008 | 2026-11-28 | Security pipeline: Semgrep, Syft, waivers; reusable — позже | принято; reusable — ADR-017 |
 | ADR-009 | 2026-11-28 | Исключение по review на этапе разработки (текущие PR) | закрыто |
 | ADR-010 | 2026-11-28 | Required approvals = 0 на период разработки | действует |
 | ADR-011 | 2026-11-28 | P1 hardening: blocklist паролей, CSPRNG jti, запрет DEBUG в production | принято |
@@ -25,7 +25,7 @@
 | ADR-014 | 2026-11-28 | Password change по текущему; password reset — принятый gap A-07 | принято |
 | ADR-015 | 2026-11-28 | Retention: локальный cron, workflow_dispatch для staging | принято |
 | ADR-016 | 2026-11-28 | Release: GHCR, Cosign keyless, build provenance и SBOM attestation | принято |
-| ADR-017 | 2026-11-28 | Reusable security workflow через `workflow_call` | принято |
+| ADR-017 | 2026-11-28 | Reusable security workflow через `workflow_call` | выполнено |
 | ADR-018 | 2026-11-28 | Handover: approvals=1, private visibility, Code Owners | принято; visibility изменена ADR-019 |
 | ADR-019 | 2026-11-28 | Public visibility до сдачи, private после | принято |
 
@@ -167,6 +167,9 @@ email, факт вызова `verify_password`, `403` для неактивно�
 PR. 13 CVE без фикса в Debian 13 приняты как waivers до 2027-02-28. CodeQL и
 reusable-вынос остаются задачами следующих этапов; выбор Semgrep зафиксирован,
 чтобы не дублировать SAST.
+
+**Обновление (2026-11-28).** Reusable workflow вынесен в
+`gornyhivan01/devsecops-workflows@v1.0.0`; см. ADR-017.
 
 **Ссылки.** `.github/workflows/security.yml`, `security/release_gate.py`,
 `security-waivers.yaml`, [README-SECURITY.md](../README-SECURITY.md).
@@ -408,23 +411,24 @@ keyless-подписью образа.
 не копируя сотни строк YAML. При этом waivers и политика рисков принадлежат
 вызывающему репозиторию, а не baseline.
 
-**Решение.** Добавлен `.github/workflows/reusable-security.yml` с триггером
-`workflow_call`. Входы: `python-version`, `app-path`, `dockerfile`,
-`severity-threshold`, `waivers-file`, `gate-ref`. Workflow выполняет Bandit,
-Semgrep, pip-audit, Checkov, Gitleaks, Docker build, Trivy, Syft SBOM, затем
-fail-closed `release_gate.py` из baseline. Отчёты выгружаются артефактом
+**Решение.** Workflow вынесен в отдельный репозиторий
+[`gornyhivan01/devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows)
+с тегом `v1.0.0`. Триггер — `workflow_call`. Входы: `workflow-repository`,
+`workflow-ref`, `python-version`, `app-path`, `dockerfile`,
+`severity-threshold`, `waivers-file`. Workflow выполняет Bandit, Semgrep,
+pip-audit, Checkov, Gitleaks, Docker build, Trivy, Syft SBOM, затем fail-closed
+`release_gate.py` из `devsecops-workflows`. Отчёты выгружаются артефактом
 `security-reports-<run_id>`.
 
 **Последствия.** Вызывающий репозиторий должен иметь `uv.lock`,
 `pyproject.toml`, пакет `app/`, `Dockerfile` и собственный
-`security-waivers.yaml`. Для production `uses` и `gate-ref` закрепляются по
-commit SHA. Reusable workflow пока живёт в baseline; вынос в отдельный
-`devsecops-workflows` — следующий шаг (P-04). Для fork PR нужны отдельные
-ограничения permissions/secrets.
+`security-waivers.yaml`. Для production `uses` и `workflow-ref` закрепляются
+по commit SHA. Если `devsecops-workflows` private, вызывающему нужен токен или
+GitHub App. Для fork PR нужны отдельные ограничения permissions/secrets.
 
-**Статус.** Принято; проверка на втором репозитории — следующий шаг.
+**Статус.** Выполнено 2026-11-28; P-04 закрыт.
 
-**Ссылки.** `.github/workflows/reusable-security.yml`,
+**Ссылки.** [devsecops-workflows](https://github.com/gornyhivan01/devsecops-workflows),
 [reusable-workflow.md](reusable-workflow.md), [README-SECURITY.md](../README-SECURITY.md).
 
 ## ADR-018. Handover: approvals=1, private visibility, Code Owners

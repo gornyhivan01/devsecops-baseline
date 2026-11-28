@@ -83,7 +83,7 @@ security-заголовки, DSR и аудит. Это **не полный пе�
 4. **`/metrics` публичен** до этапа 5.
 5. **Нет last-resort error handler** (WSTG-ERRH-01, частично).
 6. **PostgreSQL 5432 опубликован в dev-compose**; в production порт должен быть
-   закрыт (NetworkPolicy/firewall).
+   закрыт (firewall/private network).
 7. **MFA отсутствует** — вне скоупа, риск R-02.
 8. **Access-токен после смены пароля** действует до истечения TTL (15 минут);
    refresh-токены отзываются сразу.

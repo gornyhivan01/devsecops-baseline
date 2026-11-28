@@ -6,13 +6,13 @@
 Python-сервиса: от коммита до продакшена. Выполнены **Этапы 1–4** —
 безопасный FastAPI-сервис (OWASP Top 10 2025), воспроизводимый Docker-образ, CI
 и security pipeline (SAST/SCA/SBOM). Этапы 5–6 закрыты частично: публикация в
-GHCR, Cosign keyless, build provenance и SBOM attestation, reusable workflow;
+GHCR, Cosign keyless, build provenance и SBOM attestation, reusable workflow в
+[`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows);
 staging, smoke-тесты и откат — следующий шаг. Детали — в разделе
 [«План этапов»](#план-этапов).
 
-> Runtime-защита (этап 7), SIEM/алерты и RS256/keyless JWT пока не входят в
-> поставку; ограничения зафиксированы в
-> [`docs/risk-register.md`](docs/risk-register.md) и
+> SIEM/алерты и RS256/keyless JWT пока не входят в поставку; ограничения
+> зафиксированы в [`docs/risk-register.md`](docs/risk-register.md) и
 > [`docs/handover.md`](docs/handover.md).
 
 ## Архитектура
@@ -95,15 +95,13 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
 | **4. SCA/SAST/SBOM** | `security.yml`: Bandit, Semgrep, pip-audit, Checkov, Gitleaks, Trivy, Syft SBOM, release gate с waivers | Уязвимости и секреты блокируют merge; неустранимые — под waiver с owner и expiry | ✅ выполнен |
 | **5. CD** | публикация образа в GHCR, staging, `alembic upgrade head`, smoke-тесты, ограничение `/metrics`, откат | Воспроизводимый деплой | 🟨 частично: GHCR publish; staging/smoke/rollback — далее |
 | **6. Supply chain** | Cosign keyless, build provenance/SLSA attestation, SBOM attestation, проверка подписи, RS256/keyless JWT | Подписанная и проверяемая поставка | 🟨 частично: cosign + provenance/SBOM в `release.yml`; проверка после tag; RS256 — далее |
-| **7. Runtime (опционально)** | Prometheus-скрейпинг, дашборды и алерты; Falco, seccomp/AppArmor, NetworkPolicy | Защита и наблюдаемость в рантайме | ⬜ не начат |
 
 **Принцип порядка:** сначала артефакт (2), затем автоматические ворота качества (3),
 сканирование (4), доставка (5) и подпись того, что доставляем (6).
 
-**Метрики и наблюдаемость.** На этапе 1 сервис отдаёт только стандартные HTTP-метрики
-(запросы, латентность, in-flight, размер ответа) и не содержит бизнес-метрик.
-Скрейпинг, дашборды и алерты появляются на этапе 7, а ограничение доступа к `/metrics`
-(внутренняя сеть, отдельный порт, auth/mTLS) — на этапе 5.
+**Метрики.** Сервис отдаёт стандартные HTTP-метрики (запросы, латентность,
+in-flight, размер ответа) и не содержит бизнес-метрик. Ограничение доступа к
+`/metrics` (внутренняя сеть, отдельный порт, auth/mTLS) — на этапе 5.
 
 ## Разработка и CI
 
@@ -209,6 +207,7 @@ Owners** вместе с минимум одним одобрением.
 | [`SECURITY.md`](SECURITY.md) | как сообщить об уязвимости |
 | [`docs/presentation.md`](docs/presentation.md) | план презентации 15–20 минут |
 | [`docs/demo-script.md`](docs/demo-script.md) | сценарий демонстрации |
+| [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows) | reusable security workflow `v1.0.0` |
 
 Перед передачей вручную применяются настройки GitHub: `Required approvals=1`,
 Code Owners review, обязательный `scan`. До сдачи репозиторий остаётся
@@ -233,7 +232,8 @@ Code Owners review, обязательный `scan`. До сдачи репоз�
 - **CI на GitHub Actions**: `ruff` + `black`, `mypy` (strict), юнит-тесты с покрытием
   и интеграционные тесты против сервисного PostgreSQL.
 - **Security pipeline и supply chain**: SAST/SCA/Trivy/SBOM/gate, reusable
-  `workflow_call`, GHCR, Cosign keyless, build provenance и SBOM attestation.
+  workflow в [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows),
+  GHCR, Cosign keyless, build provenance и SBOM attestation.
 - **Аудит и DSR**: `audit_log`, export/delete аккаунта, смена пароля, retention
   refresh/audit.
 
@@ -456,7 +456,6 @@ uv run mypy app            # строгая проверка типов (strict)
 ├── .github/
 │   ├── workflows/ci.yml          # пайплайн CI (4 задачи)
 │   ├── workflows/security.yml    # SAST/SCA/Trivy/SBOM + release gate
-│   ├── workflows/reusable-security.yml # workflow_call для других сервисов
 │   ├── workflows/release.yml     # GHCR + Cosign + provenance/SBOM
 │   ├── workflows/retention.yml   # manual + local cron
 │   ├── CODEOWNERS                # владельцы кода для авто-ревью
@@ -537,7 +536,7 @@ uv run mypy app            # строгая проверка типов (strict)
 | A06 Insecure Design | rate limiting, пароль min 12 + blocklist, refresh rotation, DSR |
 | A07 Authentication Failures | короткий TTL access, dummy-verify, ротация/отзыв refresh, смена пароля |
 | A08 Software or Data Integrity Failures | lock/SBOM, подпись JWT, audit log; Cosign keyless, provenance и SBOM attestation в `release.yml` |
-| A09 Security Logging and Alerting Failures | structlog + redaction, `audit_log`, метрики; SIEM — этап 7 |
+| A09 Security Logging and Alerting Failures | structlog + redaction, `audit_log`, метрики; SIEM — вне scope |
 | A10 Mishandling of Exceptional Conditions | generic `401/403/404`, `422`, readiness `503`, без stack trace |
 
 Подробное соответствие и допущения — в [`docs/owasp-top10.md`](docs/owasp-top10.md).
