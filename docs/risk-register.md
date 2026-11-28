@@ -22,9 +22,9 @@
 
 | Статус | Кол-во |
 |---|---|
-| Закрыт | 4 |
+| Закрыт | 7 |
 | Принят (с ограничением) | 3 |
-| Открыт / запланирован | 17 |
+| Открыт / запланирован | 14 |
 | **Всего** | **24** |
 
 ## 3. Риски
@@ -44,10 +44,10 @@
 | R-11 | Docs/OpenAPI в production | Threat model I-3 | Low | Medium | Low | Production-сборка без docs | gornyhivan01 | **Закрыт** (`test_production_mode.py`) |
 | R-12 | Нет тестов на деактивированного пользователя | Threat model E-2 | Low | Medium | Low | Тесты login/access-token | gornyhivan01 | **Закрыт** (`test_owasp_auth.py`) |
 | R-13 | Нет SIEM/алертов по событиям аудита | Threat model R-2 | Medium | Medium | Medium | Отправка логов, alert rules | gornyhivan01 | Открыт, этап 7 |
-| A-01 | Нет проверки пароля по top-3000/утечкам (V6.2.4) | ASVS | Medium | Medium | Medium | Список/сервис проверки при регистрации | gornyhivan01 | Открыт, P1 |
+| A-01 | Нет проверки пароля по top-3000/утечкам (V6.2.4) | ASVS | Medium | Medium | Medium | Blocklist 4259 значений, проверка при регистрации | gornyhivan01 | **Закрыт** (`test_common_passwords.py`, `test_input_validation.py`) |
 | A-02 | Нет inactivity timeout (V7.3.1) | ASVS | Low | Medium | Low | Настройка абсолютного и inactivity TTL | gornyhivan01 | Открыт, P2 |
-| A-03 | `jti` — UUID4, не CSPRNG (V11.5.1) | ASVS | Low | Medium | Low | `secrets.token_urlsafe` | gornyhivan01 | Открыт, P1 |
-| A-04 | `DEBUG=true` не запрещён в production (V13.4.2) | ASVS | Low | Medium | Low | Валидация настроек при старте | gornyhivan01 | Открыт, P1 |
+| A-03 | `jti` — UUID4, не CSPRNG (V11.5.1) | ASVS | Low | Medium | Low | `secrets.token_hex(16)` | gornyhivan01 | **Закрыт** (`test_owasp_crypto.py`) |
+| A-04 | `DEBUG=true` не запрещён в production (V13.4.2) | ASVS | Low | Medium | Low | `model_validator` в настройках | gornyhivan01 | **Закрыт** (`test_production_mode.py`) |
 | A-05 | Секреты в env, без Vault (V13.3.1) | ASVS | Low | High | Medium | Secret manager/Vault | gornyhivan01 | Открыт, P3 |
 | A-06 | Нет last-resort error handler (V16.5.1) | ASVS | Low | Medium | Low | Кастомный обработчик 500 | gornyhivan01 | Открыт, P2 |
 | P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; вернуть 1 перед handover | gornyhivan01 | **Принят** до handover |
@@ -60,7 +60,7 @@
 
 | Приоритет | Риски | Действие |
 |---|---|---|
-| P1 | A-01, A-03, A-04, P-03 | Проверка паролей, CSPRNG для `jti`, запрет debug в production, `scan` в ruleset |
+| P1 | P-03 | `scan` в required checks ruleset |
 | P2 | R-04, R-08, R-09, R-10, R-13, A-02, A-06, P-05 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, SIEM, inactivity timeout, error handler, демо |
 | P3 | R-06, R-07, A-05, P-04 | RS256/keyless, SHA/digest pinning, Vault, reusable workflow |
 | Handover | P-01, P-02 | Вернуть `Required approvals=1`, решить private/public |

@@ -136,7 +136,7 @@ Low — остальные комбинации.
 
 | ID | Угроза | P | I | Риск | Контроль | Код и тест |
 |---|---|---|---|---|---|---|
-| S-1 | Брутфорс и credential stuffing на `/auth/login` и `/auth/register` | High | High | **High** | лимит 5/minute, Argon2id, единый `401` | `app/api/v1/endpoints/auth.py`, `app/core/rate_limit.py`, `app/core/security.py`; `tests/test_rate_limit.py`, `tests/test_owasp_auth.py` |
+| S-1 | Брутфорс и credential stuffing на `/auth/login` и `/auth/register` | High | High | **High** | лимит 5/minute, Argon2id, blocklist паролей, единый `401` | `app/api/v1/endpoints/auth.py`, `app/core/rate_limit.py`, `app/core/security.py`, `app/core/common_passwords.py`; `tests/test_rate_limit.py`, `tests/test_owasp_auth.py`, `tests/test_common_passwords.py` |
 | S-2 | Подделка или изменение JWT (подпись, claims) | Low | High | Medium | HS256-подпись, allowlist алгоритмов, `iss`/`aud`, `exp`/`nbf`, `type=access` | `app/core/security.py`, `app/api/deps.py`; `tests/test_owasp_crypto.py` |
 | S-3 | Кража и повторное использование refresh-токена | Medium | High | **High** | ротация, хранение SHA-256, проверка `jti`/`revoked_at`/`expires_at`, отзыв при logout | `app/services/auth_service.py`; `tests/test_owasp_auth.py` |
 
@@ -163,7 +163,7 @@ Low — остальные комбинации.
 |---|---|---|---|---|---|---|
 | I-1 | Энумерация пользователей по ответам или времени | Medium | Medium | Medium | единый `401`, `404` для чужих объектов, dummy-verify Argon2id для неизвестного email | `app/services/auth_service.py`, `app/api/v1/endpoints/items.py`; `tests/test_owasp_auth.py`, `tests/test_owasp_rbac.py` |
 | I-2 | Пароли/токены/PII в логах | Low | High | Medium | процессор `redact`, JSON-логи, запрет логирования тел запросов | `app/core/logging.py`; `tests/test_owasp_logging.py` |
-| I-3 | `/docs` и `/openapi.json` в production | Low | Medium | Low | документация отключается при `ENVIRONMENT=production`; приложение собирается на обычном FastAPI | `app/main.py`; `tests/test_production_mode.py` |
+| I-3 | `/docs` и `/openapi.json` в production | Low | Medium | Low | документация отключается при `ENVIRONMENT=production`, `DEBUG=true` запрещён валидацией; приложение собирается на обычном FastAPI | `app/main.py`, `app/core/config.py`; `tests/test_production_mode.py` |
 | I-4 | Публичный `/metrics` | Medium | Low | Low | только стандартные HTTP-метрики, эндпоинт исключён из схемы; ограничение — этап 5 | `app/main.py`; `tests/test_metrics.py` |
 | I-5 | PII в ответах API | Low | Medium | Low | `UserRead` без пароля; список пользователей — только admin | `app/schemas/user.py`, `app/api/v1/endpoints/users.py`; `tests/test_owasp_auth.py`, `tests/test_owasp_rbac.py` |
 | I-6 | Уязвимости базового образа и пакетов | High | High | **High** | Trivy, SBOM, non-root, waivers с owner/expiry; 53 HIGH без фикса | `.github/workflows/security.yml`, `security-waivers.yaml`, `Dockerfile`; `tests/test_release_gate.py` (PR #6) |

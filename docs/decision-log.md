@@ -19,6 +19,7 @@
 | ADR-008 | 2026-11-28 | Security pipeline: Semgrep, Syft, waivers; reusable — позже | принято |
 | ADR-009 | 2026-11-28 | Исключение по review на этапе разработки (текущие PR) | закрыто |
 | ADR-010 | 2026-11-28 | Required approvals = 0 на период разработки | действует |
+| ADR-011 | 2026-11-28 | P1 hardening: blocklist паролей, CSPRNG jti, запрет DEBUG в production | принято |
 
 ## ADR-001. Стек: FastAPI + async SQLAlchemy 2.0 + PostgreSQL
 
@@ -239,3 +240,30 @@ PR, обязательные статус-чеки, линейная истор�
 
 **Ссылки.** [README.md](../README.md#совместная-работа), ADR-006, ADR-009,
 ruleset `protect-main`.
+
+## ADR-011. P1 hardening: blocklist паролей, CSPRNG jti, запрет DEBUG в production
+
+**Контекст.** В [реестре рисков](risk-register.md) оставались три P1-риска:
+A-01 (нет проверки распространённых паролей, ASVS V6.2.4), A-03 (`jti` — UUID4,
+не CSPRNG, V11.5.1) и A-04 (`DEBUG=true` не запрещён в production, V13.4.2).
+
+**Решение.**
+
+1. **Blocklist паролей.** В `app/core/data/common_passwords.txt` включены
+   4259 значений: первые 3000 из SecLists `10k-most-common.txt` и все длинные
+   (≥12) из `100k-most-used-passwords-NCSC.txt`. Проверка выполняется в
+   `RegisterRequest` через `is_common_password`.
+2. **CSPRNG для `jti`.** Вместо `uuid4` используется `secrets.token_hex(16)`:
+   128 бит, 32 hex-символа, укладывается в существующий `String(36)`.
+3. **Production settings.** `model_validator` в `Settings` запрещает
+   `DEBUG=true` при `ENVIRONMENT=production`; окружение нормализуется в нижний
+   регистр.
+
+**Последствия.** Политика min 12 уже отсекает короткие пароли, поэтому blocklist
+дополнен длинными распространёнными значениями. Источник SecLists — MIT,
+атрибуция в `app/core/data/README.md`. Схема БД не меняется.
+
+**Ссылки.** `app/core/common_passwords.py`, `app/schemas/auth.py`,
+`app/core/security.py`, `app/core/config.py`,
+`tests/test_common_passwords.py`, `tests/test_owasp_crypto.py`,
+`tests/test_production_mode.py`.

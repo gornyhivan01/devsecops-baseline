@@ -65,6 +65,10 @@ waivers:
 - Actions обновлены до версий из основного CI, `runs-on: ubuntu-24.04`,
   `uv` закреплён на `0.13.1`.
 - Release gate поддерживает waivers и проверяет их срок.
+- Gitleaks: `.gitleaks.toml` разрешает публичный blocklist и синтетические
+  тестовые пароли; сканирование запускается CLI в Docker (v8.30.1), SARIF
+  сохраняется в `reports/gitleaks.sarif`. Action не используется, чтобы явно
+  передавать `--config`.
 
 ## Локальный запуск
 

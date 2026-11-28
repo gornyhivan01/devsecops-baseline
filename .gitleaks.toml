@@ -1,0 +1,15 @@
+title = "DevSecOps Baseline gitleaks config"
+
+[extend]
+useDefault = true
+
+# Публичный blocklist паролей — это данные, а не утёкшие секреты.
+[[allowlists]]
+description = "Public common-password blocklist"
+paths = ['''app/core/data/common_passwords.txt''']
+
+# Синтетический пароль из теста: публичное значение из blocklist, не секрет.
+[[allowlists]]
+description = "Synthetic test fixture password"
+regexTarget = "match"
+regexes = ['''qwerty123456''']

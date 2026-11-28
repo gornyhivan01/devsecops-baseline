@@ -325,7 +325,7 @@ sequenceDiagram
 
 | Контроль | Реализация | Тесты |
 |---|---|---|
-| Хеширование паролей | Argon2id, параметры из настроек | `tests/test_owasp_crypto.py` |
+| Пароли | Argon2id + blocklist 4259 значений | `tests/test_owasp_crypto.py`, `tests/test_common_passwords.py` |
 | JWT | HS256, `iss`/`aud`/`jti`/`nbf`/`exp`, allowlist алгоритмов | `tests/test_owasp_crypto.py` |
 | Refresh-сессии | SHA-256-хеш, ротация, отзыв, `replaced_by_jti` | `tests/test_owasp_auth.py` |
 | RBAC | `require_roles`, роль из БД | `tests/test_owasp_rbac.py` |
@@ -363,6 +363,7 @@ sequenceDiagram
 | `ARGON2_MEMORY_COST` | `65536` (64 MiB) | Argon2id |
 | `ARGON2_PARALLELISM` | `4` | Argon2id |
 | `LOG_LEVEL` / `LOG_JSON` | `INFO` / `true` | structlog |
+| `DEBUG` | `false` | запрещён при `ENVIRONMENT=production` |
 
 Секреты не имеют безопасных значений по умолчанию: без `SECRET_KEY` приложение
 не стартует. В разработке допустим `.env`; в production — переменные окружения

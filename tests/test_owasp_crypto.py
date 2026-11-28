@@ -47,3 +47,20 @@ async def test_token_claims_include_issuer_audience() -> None:
     assert claims["iss"] == settings.jwt_issuer
     assert claims["aud"] == settings.jwt_audience
     assert claims["type"] == "access"
+
+
+def test_jti_is_csprng_hex() -> None:
+    """jti — 128 бит CSPRNG в hex, а не UUID4."""
+    token, _ = create_access_token(USER_ID, "user")
+    jti = decode_token(token)["jti"]
+
+    assert len(jti) == 32
+    assert all(char in "0123456789abcdef" for char in jti)
+
+
+def test_jti_is_unique() -> None:
+    """Два токена получают разные jti."""
+    first, _ = create_access_token(USER_ID, "user")
+    second, _ = create_access_token(USER_ID, "user")
+
+    assert decode_token(first)["jti"] != decode_token(second)["jti"]

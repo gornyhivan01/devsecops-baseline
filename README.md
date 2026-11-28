@@ -61,6 +61,8 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
   (анти-энумерация, OWASP A01).
 - Аудит — `audit_log` + structlog: регистрация, вход, refresh, logout, отказы
   RBAC и изменения пользователя администратором; пароли и токены не пишутся.
+- Пароль при регистрации проверяется по blocklist из 4259 распространённых
+  значений (SecLists); короткие и частые пароли отклоняются.
 
 **Конфигурация и наблюдаемость.**
 
@@ -407,6 +409,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   │       └── router.py         # сборка префикса /api/v1
 │   ├── core/
 │   │   ├── config.py             # настройки (pydantic-settings)
+│   │   ├── common_passwords.py   # blocklist распространённых паролей
 │   │   ├── security.py           # Argon2id, JWT
 │   │   ├── logging.py            # structlog + ред-акция секретов
 │   │   ├── rate_limit.py         # slowapi

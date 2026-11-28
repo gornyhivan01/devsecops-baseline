@@ -9,7 +9,9 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+from app.core.common_passwords import is_common_password
 
 _EXAMPLE_EMAIL = "user@example.com"
 _EXAMPLE_PASSWORD = "SuperSecret123!"  # noqa: S105 — демонстрационный пример, не секрет
@@ -47,6 +49,14 @@ class RegisterRequest(BaseModel):
         description="Пароль (минимум 12 символов)",
         examples=[_EXAMPLE_PASSWORD],
     )
+
+    @field_validator("password")
+    @classmethod
+    def _reject_common_password(cls, value: str) -> str:
+        """Отклоняет пароль из набора распространённых (ASVS V6.2.4)."""
+        if is_common_password(value):
+            raise ValueError("Password is too common")
+        return value
 
 
 class LoginRequest(BaseModel):
