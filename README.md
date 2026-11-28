@@ -371,6 +371,20 @@ uv run alembic revision -m "..."    # новая миграция
 0 3 * * * cd /home/gornyh/proekt1 && /home/gornyh/.local/bin/uv run python -m app.management.retention >> /tmp/retention.log 2>&1
 ```
 
+Или разовый запуск внутри `app`-контейнера:
+
+```bash
+docker compose exec app python -m app.management.retention
+
+# если контейнер ещё не запущен:
+docker compose run --rm --entrypoint python app -m app.management.retention
+```
+
+В контейнере `DATABASE_URL` уже указывает на `postgres:5432`, поэтому `localhost`
+там не нужен. `RETENTION_DATABASE_URL`/`RETENTION_SECRET_KEY` — только для
+GitHub Actions (staging/self-hosted runner); для локального контейнера
+используются переменные compose.
+
 `retention.yml` оставлен для ручного запуска против staging/remote DB:
 **Actions → Retention → Run workflow**. Нужны secrets `RETENTION_DATABASE_URL`
 и `RETENTION_SECRET_KEY`. GitHub-hosted runner не видит `localhost` — для
