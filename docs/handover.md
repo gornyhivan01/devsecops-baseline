@@ -113,7 +113,8 @@ git push origin v0.1.0
 - access-токен после смены пароля живёт до 15 минут;
 - `/metrics` публичен до этапа 5;
 - 53 HIGH в Debian 13 под waiver до 2027-02-28;
-- actions/базовый образ не закреплены по SHA/digest (R-07);
+- actions закреплены по SHA, Docker-образы — по digest; обновления через
+  Dependabot;
 - нет SIEM/алертов и внешнего сбора логов (R-13/D-02);
 - release workflow требует первого прогона на теге;
 - reusable workflow вынесен в `devsecops-workflows@v1.0.0`; поддержка monorepo

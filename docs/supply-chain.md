@@ -15,7 +15,10 @@
 2. Подписывает digest ключом без хранения: `cosign sign --yes`.
 3. Проверяет подпись через `cosign verify` (identity workflow + OIDC issuer).
 4. Создаёт GitHub attestation build provenance (`actions/attest-build-provenance`).
-5. Генерирует CycloneDX SBOM (Syft), аттестует его и выгружает артефактом.
+5. Сканирует **тот же digest** через Trivy и прогоняет
+   `release_gate.py --only-trivy` до подписи Cosign. Отчёт —
+   `release-security-reports-<run_id>`.
+6. Генерирует CycloneDX SBOM (Syft), аттестует его и выгружает артефактом.
 
 Права job:
 
@@ -79,6 +82,6 @@ docker run --rm \
   в GHCR;
 - staging-деплой и rollback в этот workflow не входят (этап 5);
 - RS256/keyless JWT — отдельная задача этапа 6;
-- базовый образ и сторонние actions всё ещё закреплены тегами, не digest/SHA
-  (R-07);
+- actions закреплены по commit SHA, Docker-образы — по digest; обновления
+  приходят через Dependabot;
 - GitHub attestation — это build provenance, а не «полный» SLSA L3-сертификат.

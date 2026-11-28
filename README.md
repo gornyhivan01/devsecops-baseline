@@ -94,7 +94,7 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
 | **3. CI** | GitHub Actions: `ruff`, `black`, `mypy`, unit-тесты с покрытием и интеграционные тесты с сервисным PostgreSQL, кэш `uv` | Автоматические проверки на каждый PR | ✅ выполнен |
 | **4. SCA/SAST/SBOM** | `security.yml`: Bandit, Semgrep, pip-audit, Checkov, Gitleaks, Trivy, Syft SBOM, release gate с waivers | Уязвимости и секреты блокируют merge; неустранимые — под waiver с owner и expiry | ✅ выполнен |
 | **5. CD** | публикация образа в GHCR, staging, `alembic upgrade head`, smoke-тесты, ограничение `/metrics`, откат | Воспроизводимый деплой | 🟨 частично: GHCR publish; staging/smoke/rollback — далее |
-| **6. Supply chain** | Cosign keyless, build provenance/SLSA attestation, SBOM attestation, проверка подписи, RS256/keyless JWT | Подписанная и проверяемая поставка | 🟨 частично: cosign + provenance/SBOM в `release.yml`; проверка после tag; RS256 — далее |
+| **6. Supply chain** | pinned actions/digests, Cosign keyless, build provenance/SLSA attestation, SBOM attestation, проверка подписи, RS256/keyless JWT | Подписанная и проверяемая поставка | 🟨 частично: pinning + cosign + provenance/SBOM в `release.yml`; проверка после tag; RS256 — далее |
 
 **Принцип порядка:** сначала артефакт (2), затем автоматические ворота качества (3),
 сканирование (4), доставка (5) и подпись того, что доставляем (6).
@@ -233,8 +233,8 @@ Code Owners review, обязательный `scan`. До сдачи репоз�
   и интеграционные тесты против сервисного PostgreSQL.
 - **Security pipeline и supply chain**: SAST/SCA/Trivy/SBOM/gate, reusable
   workflow в [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows)
-  с демонстрацией вызова из `reusable-scan.yml`, GHCR, Cosign keyless, build
-  provenance и SBOM attestation.
+  с демонстрацией вызова из `reusable-scan.yml`, pinned actions/digests,
+  Dependabot, GHCR, Cosign keyless, build provenance и SBOM attestation.
 - **Аудит и DSR**: `audit_log`, export/delete аккаунта, смена пароля, retention
   refresh/audit.
 
@@ -460,6 +460,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── workflows/reusable-scan.yml # demo: вызов devsecops-workflows
 │   ├── workflows/release.yml     # GHCR + Cosign + provenance/SBOM
 │   ├── workflows/retention.yml   # manual + local cron
+│   ├── dependabot.yml            # обновление actions и Docker-образов
 │   ├── CODEOWNERS                # владельцы кода для авто-ревью
 │   ├── ISSUE_TEMPLATE/           # шаблоны issue (bug, feature)
 │   └── pull_request_template.md  # чек-лист Pull Request
@@ -509,7 +510,9 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── traceability-matrix.md    # угроза → ASVS → контроль → тест
 │   └── owasp-top10.md            # соответствие OWASP Top 10 2025
 ├── security/
-│   └── release_gate.py           # fail-closed gate + waivers
+│   ├── check_pinning.py          # запрет тегов вместо SHA/digest
+│   ├── release_gate.py           # fail-closed gate + waivers
+│   └── render_reports.py         # HTML/Markdown из security-reports.zip
 ├── security-waivers.yaml         # исключения с owner/expiry
 ├── CONTRIBUTORS.md               # maintainers и порядок вклада
 ├── SECURITY.md                   # политика раскрытия уязвимостей

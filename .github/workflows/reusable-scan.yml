@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   reusable-scan:
-    uses: gornyhivan01/devsecops-workflows/.github/workflows/reusable-security.yml@v1.0.0
+    uses: gornyhivan01/devsecops-workflows/.github/workflows/reusable-security.yml@1e6a32eca427a85428e781cb05028b076ea1c4d0 # v1.0.0
     with:
       python-version: "3.12"
       app-path: app

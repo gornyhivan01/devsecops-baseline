@@ -301,20 +301,28 @@ def main() -> int:
         default="security-waivers.yaml",
         help="YAML file with reviewed, time-limited exceptions",
     )
+    parser.add_argument(
+        "--only-trivy",
+        action="store_true",
+        help="check only trivy.json (used for release image digest scan)",
+    )
     args = parser.parse_args()
 
     root = Path(args.reports)
     errors: list[str] = []
     findings: list[Finding] = []
-    findings += _collect_bandit(root, errors)
-    findings += _collect_semgrep(root, errors)
-    findings += _collect_sca(root, errors)
-    findings += _collect_iac(root, errors)
-    findings += _collect_container(root, errors)
+    if args.only_trivy:
+        findings += _collect_container(root, errors)
+    else:
+        findings += _collect_bandit(root, errors)
+        findings += _collect_semgrep(root, errors)
+        findings += _collect_sca(root, errors)
+        findings += _collect_iac(root, errors)
+        findings += _collect_container(root, errors)
 
-    for name in ("sbom.cdx.json", "sbom.spdx.json"):
-        if not (root / name).is_file():
-            errors.append(f"Missing required report: {name}")
+        for name in ("sbom.cdx.json", "sbom.spdx.json"):
+            if not (root / name).is_file():
+                errors.append(f"Missing required report: {name}")
 
     waivers, waiver_errors = load_waivers(Path(args.waivers))
     errors += waiver_errors

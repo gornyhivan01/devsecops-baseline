@@ -28,6 +28,7 @@
 | ADR-017 | 2026-11-28 | Reusable security workflow через `workflow_call` | выполнено |
 | ADR-018 | 2026-11-28 | Handover: approvals=1, private visibility, Code Owners | принято; visibility изменена ADR-019 |
 | ADR-019 | 2026-11-28 | Public visibility до сдачи, private после | принято |
+| ADR-020 | 2026-11-28 | Pinning actions/образов, Dependabot и скан release-digest | принято |
 
 ## ADR-001. Стек: FastAPI + async SQLAlchemy 2.0 + PostgreSQL
 
@@ -396,9 +397,9 @@ Application-логи по-прежнему обслуживаются внешн
 **Последствия.** Образ можно проверить командами `cosign verify` и
 `gh attestation verify` (см. [supply-chain.md](supply-chain.md)). Полный прогон
 возможен только после первого тега; до этого workflow считается подготовленным,
-но не подтверждённым. Базовый образ и actions закреплены тегами, не SHA/digest
-(R-07). RS256/keyless для JWT приложения — отдельная задача, не путать с
-keyless-подписью образа.
+но не подтверждённым. На момент ADR базовый образ и actions были закреплены
+тегами; переход на SHA/digest — ADR-020. RS256/keyless для JWT приложения —
+отдельная задача, не путать с keyless-подписью образа.
 
 **Статус.** Принято; первый release-прогон — после создания тега `v0.1.0`.
 
@@ -522,3 +523,35 @@ C.10, а не финальное состояние. После сдачи:
 
 **Ссылки.** ADR-018, [handover.md](handover.md),
 [risk-register.md](risk-register.md), C.10.
+
+## ADR-020. Pinning actions и Docker-образов, Dependabot, скан release-digest
+
+**Контекст.** R-07: actions и базовые образы были закреплены тегами, которые
+можно перевесить. Trivy и SBOM уже были, но `security.yml` и `release.yml`
+собирали разные образы, поэтому проверка не гарантировала, что сканируется и
+подписывается один и тот же digest.
+
+**Решение.**
+
+1. Все `uses:` закреплены по полному 40-символьному commit SHA с комментарием
+   версии.
+2. Docker-образы закреплены по `@sha256` digest:
+   `python:3.12-slim`, `ghcr.io/astral-sh/uv:0.13.1`,
+   `postgres:16-alpine`, `ghcr.io/gitleaks/gitleaks:v8.30.1`.
+3. `.github/dependabot.yml` еженедельно обновляет actions и Docker-образы.
+4. `security/check_pinning.py` запускается в `scan` и падает, если вернули тег
+   вместо SHA/digest.
+5. `release.yml` после публикации сканирует **тот же digest** через Trivy и
+   прогоняет `release_gate.py --only-trivy` до Cosign. Отчёт выгружается
+   артефактом `release-security-reports-<run_id>`.
+
+**Последствия.** Pinning не откатывается незаметно; обновления приходят PR-ами
+Dependabot. Release-подпись появляется только после успешного скана digest.
+Pinning фиксирует версию, поэтому обновление digest/SHA обязательно — иначе
+Trivy будет находить CVE в закреплённом старом образе.
+
+**Статус.** Принято; R-07 закрыт.
+
+**Ссылки.** [supply-chain.md](supply-chain.md),
+[README-SECURITY.md](../README-SECURITY.md), `security/check_pinning.py`,
+`.github/dependabot.yml`, `.github/workflows/release.yml`.
