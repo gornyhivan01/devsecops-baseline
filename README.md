@@ -36,9 +36,11 @@ prometheus-fastapi-instrumentator, `fastapi-offline` (ассеты Swagger UI л
         └─ PostgreSQL 16
 ```
 
-Правило зависимостей одностороннее — `api → services → db/models`: слой `api` не
-работает с ORM напрямую, а `services` не знает про HTTP. Это упрощает
-тестирование и замену хранилища.
+`api` зависит от `services`, но не наоборот; `services` не знает про HTTP. Логика
+аутентификации вынесена в `app/services/auth_service.py`; CRUD-эндпоинты
+`users`/`items` в текущей версии работают с сессией SQLAlchemy напрямую —
+осознанный компромисс для простого CRUD. При усложнении логику выносят в
+`services`.
 
 **Модели данных.**
 
