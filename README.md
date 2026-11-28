@@ -431,6 +431,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── asvs-compliance.md        # 41 требование ASVS 5.0.0
 │   ├── data-policy.md            # классификация, retention, GDPR
 │   ├── decision-log.md           # журнал решений и исключений
+│   ├── manual-security-testing.md # WSTG-отчёт
 │   ├── risk-register.md          # реестр рисков и приоритеты
 │   ├── threat-model.md           # STRIDE, DFD, риски
 │   ├── traceability-matrix.md    # угроза → ASVS → контроль → тест
