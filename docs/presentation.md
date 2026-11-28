@@ -3,6 +3,7 @@
 | Материал | Файл |
 |---|---|
 | Слайды (Markdown) | [defense-slides.md](defense-slides.md) |
+| Слайды (HTML) | [defense-slides.html](defense-slides.html) |
 | Слайды (PDF) | [defense-slides.pdf](defense-slides.pdf) |
 | Слайды (PPTX) | [defense-slides.pptx](defense-slides.pptx) |
 | Текст доклада | [defense-speech.md](defense-speech.md) |

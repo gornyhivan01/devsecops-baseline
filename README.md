@@ -504,6 +504,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── demo-waiver.md            # демо waiver
 │   ├── defense-scenarios.md      # подробные сценарии защиты
 │   ├── defense-slides.md         # слайды для Marp
+│   ├── defense-slides.html       # слайды для браузера
 │   ├── defense-slides.pdf        # слайды для показа
 │   ├── defense-slides.pptx       # редактируемые слайды
 │   ├── defense-speech.md         # текст доклада
