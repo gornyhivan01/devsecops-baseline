@@ -508,6 +508,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── defense-slides.pdf        # слайды для показа
 │   ├── defense-slides.pptx       # редактируемые слайды
 │   ├── defense-speech.md         # текст доклада
+│   ├── defense-speech.docx       # текст доклада для печати
 │   ├── handover.md               # чек-лист приёмки и runbook
 │   ├── manual-security-testing.md # WSTG-отчёт
 │   ├── presentation.md           # тайминг и ссылки на доклад

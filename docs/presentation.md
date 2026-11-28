@@ -6,7 +6,8 @@
 | Слайды (HTML) | [defense-slides.html](defense-slides.html) |
 | Слайды (PDF) | [defense-slides.pdf](defense-slides.pdf) |
 | Слайды (PPTX) | [defense-slides.pptx](defense-slides.pptx) |
-| Текст доклада | [defense-speech.md](defense-speech.md) |
+| Текст доклада (Markdown) | [defense-speech.md](defense-speech.md) |
+| Текст доклада (DOCX) | [defense-speech.docx](defense-speech.docx) |
 | Сценарии демо | [defense-scenarios.md](defense-scenarios.md) |
 | Краткий тайминг | [demo-script.md](demo-script.md) |
 

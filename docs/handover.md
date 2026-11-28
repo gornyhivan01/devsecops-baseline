@@ -23,7 +23,7 @@
 | Retention | `.github/workflows/retention.yml` + `app/management/retention.py` |
 | Документация | `docs/` (архитектура, угрозы, ASVS, WSTG, data policy, риски, решения) |
 | Демо | `docs/demo-script.md` и `docs/demo-*.md` |
-| Презентация | `docs/defense-slides.md`, `docs/defense-speech.md` |
+| Презентация | `docs/defense-slides.pdf`, `docs/defense-slides.pptx`, `docs/defense-speech.docx` |
 
 ## 2. Обязательные настройки GitHub
 
