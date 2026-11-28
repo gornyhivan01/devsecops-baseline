@@ -99,10 +99,11 @@ exceptional conditions** (A10).
 
 **Тесты.** `tests/test_release_gate.py`; CI job `scan`.
 
-**Остаточные риски.** 53 HIGH без фикса в Debian 13 — waivers до 2027-02-28;
-actions и базовый образ не закреплены по SHA/digest (R-07). Cosign keyless,
-build provenance и SBOM attestation добавлены в `release.yml`, но первый
-прогон ещё не выполнен и проверка подписи перед деплоем не автоматизирована.
+**Остаточные риски.** 53 HIGH без фикса в Debian 13 — waivers до 2027-02-28.
+Actions закреплены по SHA, Docker-образы — по digest, обновления — через
+Dependabot. Cosign keyless, build provenance и SBOM attestation добавлены в
+`release.yml`, но первый прогон ещё не выполнен и проверка подписи перед
+деплоем не автоматизирована.
 
 ## 5. A04:2025 — Cryptographic Failures
 

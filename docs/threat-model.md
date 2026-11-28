@@ -189,7 +189,7 @@ Low — остальные комбинации.
 | ID | Угроза | P | I | Риск | Контроль | Код и тест |
 |---|---|---|---|---|---|---|
 | SC-1 | Вредоносная или уязвимая зависимость (typosquatting) | Medium | High | **High** | `uv.lock`, pip-audit, SBOM, gate с waivers | `.github/workflows/security.yml`, `security/release_gate.py`; `tests/test_release_gate.py` (PR #6) |
-| SC-2 | Подмена CI-action или базового образа | Medium | High | **High** | `permissions: contents: read`, `persist-credentials: false`, версии actions, `uv 0.13.1`; SHA/digest — этап 6 | `.github/workflows/*.yml`, `Dockerfile`; процесса нет |
+| SC-2 | Подмена CI-action или базового образа | Medium | High | **High** | `permissions: contents: read`, `persist-credentials: false`, SHA/digest pinning, Dependabot, `security/check_pinning.py` | `.github/workflows/*.yml`, `Dockerfile`; проверяется в `scan` |
 | SC-3 | Секрет в истории git | Medium | High | **High** | Gitleaks с `fetch-depth: 0`, секреты только в окружении | `.github/workflows/security.yml`; проверяется пайплайном |
 
 ## 7. Остаточные риски и пробелы
@@ -200,7 +200,7 @@ Low — остальные комбинации.
 | R-04 | Rate limit в памяти процесса и по IP прокси | Нет Redis и trusted-proxy конфигурации | Redis, `X-Forwarded-For` только от доверенного proxy | 5 |
 | R-05 | 53 HIGH без исправления в Debian 13 | Нет патча upstream | Waivers до 2027-02-28, пересмотр при обновлении образа | 4 |
 | R-06 | HS256 с общим секретом | Проще для старта | RS256/keyless + ротация | 6 |
-| R-07 | Actions по тегу, базовый образ по тегу | Нет SHA/digest pinning | Pinning + Dependabot/Renovate | 4/6 |
+| R-07 | Actions и базовый образ не pinned | Нет SHA/digest pinning | SHA/digest pinning + Dependabot | — |
 | R-08 | Нет лимита размера тела запроса на уровне приложения | Рассчитываем на reverse proxy | `client_max_body_size`, лимит в ASGI | 5 |
 | R-09 | `/metrics` публичен | Ограничение запланировано на этап 5 | Внутренняя сеть/отдельный порт/auth | 5 |
 | R-10 | Нет семейного отзыва refresh-токенов при reuse | Ротация отзывает только конкретный токен | `family_id` + отзыв всей семьи + алерт | 4/5 |

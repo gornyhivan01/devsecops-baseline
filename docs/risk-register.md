@@ -22,9 +22,9 @@
 
 | Статус | Кол-во |
 |---|---|
-| Закрыт | 12 |
+| Закрыт | 13 |
 | Принят (с ограничением) | 5 |
-| Открыт / запланирован | 14 |
+| Открыт / запланирован | 13 |
 | **Всего** | **31** |
 
 ## 3. Риски
@@ -37,7 +37,7 @@
 | R-04 | Rate limit в памяти и по IP proxy | Threat model D-1 | Medium | Medium | Medium | Redis, trusted-proxy конфигурация | gornyhivan01 | Открыт, этап 5 |
 | R-05 | 53 HIGH без исправления в Debian 13 | Threat model I-6 | High | High | **High** | Trivy, SBOM, waivers до 2027-02-28 | gornyhivan01 | **Принят** до 2027-02-28 |
 | R-06 | HS256 с общим секретом | Threat model S-2 | Low | High | Medium | RS256/keyless, ротация ключей | gornyhivan01 | Открыт, этап 6 |
-| R-07 | Actions и базовый образ не закреплены по SHA/digest | Threat model SC-2 | Medium | High | **High** | SHA-pinning, Dependabot/Renovate | gornyhivan01 | Открыт, этап 4/6 |
+| R-07 | Actions и базовый образ не закреплены по SHA/digest | Threat model SC-2 | Medium | High | **High** | SHA/digest pinning, Dependabot, `check_pinning.py` | gornyhivan01 | **Закрыт** (`check_pinning.py`, Dependabot) |
 | R-08 | Нет лимита размера тела запроса | Threat model D-2 | Medium | Medium | Medium | `client_max_body_size`, ASGI-лимит | gornyhivan01 | Открыт, этап 5 |
 | R-09 | `/metrics` публичен | Threat model I-4 | Medium | Low | Low | Внутренняя сеть/отдельный порт/auth | gornyhivan01 | Открыт, этап 5 |
 | R-10 | Нет семейного отзыва refresh-токенов | Threat model S-3 | Medium | High | **High** | `family_id`, отзыв семьи, алерт | gornyhivan01 | Открыт, этап 4/5 |
@@ -69,7 +69,7 @@
 |---|---|---|
 | P1 | — | A-07 принят до 2026-12-31 (password change реализован, reset — gap) |
 | P2 | R-04, R-08, R-09, R-10, A-02, A-06, D-01, D-02, D-03, D-04 | Redis/proxy, лимит тела, доступ к `/metrics`, family revocation, inactivity timeout, error handler, DSR-процесс, сбор логов, encryption at rest, privacy notice |
-| P3 | R-06, R-07, A-05 | RS256/keyless, SHA/digest pinning, Vault |
+| P3 | R-06, A-05 | RS256/keyless, Vault |
 | Handover | P-01, P-02 | Вернуть `Required approvals=1` + Code Owners; public оставить до сдачи, затем private |
 
 ## 5. Пересмотр

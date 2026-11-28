@@ -91,11 +91,11 @@ def _waiver(expires_at: str, packages: list[str] | None = None) -> dict[str, obj
     return waiver
 
 
-def _run(monkeypatch: pytest.MonkeyPatch, reports: Path, waivers: Path) -> int:
+def _run(monkeypatch: pytest.MonkeyPatch, reports: Path, waivers: Path, *extra: str) -> int:
     monkeypatch.setattr(
         sys,
         "argv",
-        ["release_gate.py", str(reports), "--waivers", str(waivers)],
+        ["release_gate.py", str(reports), "--waivers", str(waivers), *extra],
     )
     return gate.main()
 
@@ -200,6 +200,24 @@ def test_missing_report_fails(
     out = capsys.readouterr().out
     assert code == 1
     assert "Missing required report: trivy.json" in out
+
+
+def test_only_trivy_skips_other_reports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Release-скан проверяет только trivy.json и не требует SBOM/SAST."""
+    _write_reports(tmp_path / "reports", {"trivy.json": {"Results": []}})
+    _write_waivers(tmp_path / "waivers.yaml", [])
+
+    code = _run(
+        monkeypatch,
+        tmp_path / "reports",
+        tmp_path / "waivers.yaml",
+        "--only-trivy",
+    )
+
+    assert code == 0
+    assert "SECURITY GATE: PASSED" in capsys.readouterr().out
 
 
 def test_malformed_report_fails(

@@ -10,6 +10,17 @@
 Временное исключение по обязательному review при мерже PR #6 зафиксировано в
 [`docs/decision-log.md`](docs/decision-log.md) (ADR-006).
 
+## Pinning и обновления
+
+- все actions в workflow закреплены по полному commit SHA;
+- Docker-образы закреплены по `@sha256` digest:
+  `python:3.12-slim`, `ghcr.io/astral-sh/uv:0.13.1`,
+  `postgres:16-alpine`, `ghcr.io/gitleaks/gitleaks:v8.30.1`;
+- `.github/dependabot.yml` обновляет actions и Docker-образы еженедельно;
+- `security/check_pinning.py` падает, если кто-то вернул тег вместо SHA/digest;
+- `release.yml` сканирует **тот же digest**, который публикуется в GHCR, и
+  запускает `release_gate.py --only-trivy` до подписи Cosign.
+
 ## Что делает `.github/workflows/security.yml`
 
 | Шаг | Инструмент | Отчёт | Политика |
@@ -22,6 +33,7 @@
 | Container | Trivy (vuln, misconfig, secret) | `trivy.json` | High/Critical блокируют; секреты — всегда |
 | SBOM | Syft | `sbom.cdx.json`, `sbom.spdx.json` | оба формата обязательны |
 | Gate | `security/release_gate.py` | — | fail-closed, обходит только waiver |
+| Report | `security/render_reports.py` | `security-report.html`, `security-summary.md` | человекочитаемая сводка |
 
 Отчёты выгружаются артефактом `security-reports-<run_id>` с retention 14 дней,
 даже если gate упал (`if: always()`).
@@ -60,6 +72,38 @@ jq '.results[] | {check_id, path, line: .start.line, severity: .extra.severity}'
 14 дней. Оба workflow создают артефакты **в `devsecops-baseline`**: reusable
 workflow выполняется в контексте вызывающего run, поэтому в
 `devsecops-workflows` артефактов нет.
+
+Release-run дополнительно выгружает `release-security-reports-<run_id>` —
+Trivy-отчёт по тому же digest, который публикуется в GHCR.
+
+## Красивый отчёт из артефакта
+
+Скачанный `security-reports-<run_id>.zip` можно превратить в HTML и Markdown:
+
+```bash
+python security/render_reports.py security-reports-46175651063.zip
+```
+
+Или сначала распаковать:
+
+```bash
+unzip security-reports-46175651063.zip -d reports
+python security/render_reports.py reports
+```
+
+Результат:
+
+```text
+security-report.html
+security-summary.md
+```
+
+В отчёте: сводка по severity, находки Bandit/Semgrep/pip-audit/Checkov/Trivy/
+Gitleaks, расположение и количество компонентов SBOM. HTML не использует
+внешние CDN и открывается локально.
+
+В baseline workflow этот отчёт уже собирается автоматически и лежит в том же
+артефакте `security-reports-<run_id>`.
 
 ## Waivers
 
@@ -162,7 +206,8 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 5. Reusable workflow вынесен в
    [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows),
    тег `v1.0.0` — ✅.
-6. Закрепить сторонние actions по commit SHA и базовый образ по digest (R-07).
+6. Pinning actions по SHA, Docker-образов по digest и Dependabot —
+   ✅ (R-07 закрыт).
 7. Перед handover вернуть `Required approvals = 1` и включить Code Owners
    review (сейчас 0 на период разработки — ADR-010/ADR-018).
 8. Retention: для локальной БД — cron/systemd на хосте; для staging —
