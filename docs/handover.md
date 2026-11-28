@@ -121,12 +121,12 @@ git push origin v0.1.0
 - [ ] `main` зелёный: `ruff`, `mypy`, `pytest`, `integration`, `scan`.
 - [ ] Ruleset: все 5 checks обязательны; `approvals=1`; Code Owners.
 - [ ] Visibility переключена в **private** (C.10, ADR-018).
-- [ ] `SECURITY.md` и `CONTRIBUTORS.md` на месте.
+- [x] `SECURITY.md` и `CONTRIBUTORS.md` на месте.
 - [ ] `v0.1.0` опубликован, `cosign verify` и `gh attestation verify` проходят.
 - [ ] GHCR pull работает (private — с авторизацией; public — только по решению).
 - [ ] Retention secrets настроены или cron на хосте.
-- [ ] Демо проверены, `docs/demo-script.md` актуален.
-- [ ] Презентация `docs/presentation.md` готова.
+- [x] Демо проверены, `docs/demo-script.md` актуален.
+- [x] Презентация `docs/presentation.md` готова.
 - [ ] Visibility private зафиксирована (ADR-018), публичное зеркало — отдельно.
 - [ ] Остаточные риски и gap A-07 приняты владельцем.
 
