@@ -51,8 +51,8 @@
 | A-05 | Секреты в env, без Vault (V13.3.1) | ASVS | Low | High | Medium | Secret manager/Vault | gornyhivan01 | Открыт, P3 |
 | A-06 | Нет last-resort error handler (V16.5.1) | ASVS | Low | Medium | Low | Кастомный обработчик 500 | gornyhivan01 | Открыт, P2 |
 | A-07 | Нет password reset (V6.4.3 / WSTG-ATHN-09) | ASVS | Medium | Medium | Medium | B: смена пароля по текущему реализована; reset — принятый gap до появления SMTP | gornyhivan01 | **Принят** до 2026-12-31 |
-| P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; по ADR-018 вернуть 1 и Code Owners | gornyhivan01 | **Принят** до handover; настройка ещё не применена |
-| P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Public только до сдачи (ADR-019); после — private | gornyhivan01 | **Принят** до сдачи; переключить private после |
+| P-01 | `Required approvals = 0` на период разработки | ADR-010 | Medium | High | **High** | PR-only, checks, линейная история; вернуть 1 перед handover | gornyhivan01 | **Принят** до handover |
+| P-02 | Публичный репозиторий vs требование private (C.10) | Compliance | Medium | Medium | Medium | Решение: private или обоснованное исключение | gornyhivan01 | Открыт |
 | P-03 | `scan` может не быть в required checks | Process | Medium | Medium | Medium | `scan` добавлен в ruleset | gornyhivan01 | **Закрыт** (проверено) |
 | P-04 | Reusable workflow не вынесен | Roadmap 4.1 | Low | Medium | Low | `gornyhivan01/devsecops-workflows@v1.0.0`: `workflow_call` + параметры | gornyhivan01 | **Закрыт** (вынесен) |
 | P-05 | Нет 4 демо (secret/SCA/SAST/waiver) | Roadmap 3.2 | Low | Low | Low | Сценарии в `docs/demo-*.md` | gornyhivan01 | **Закрыт** (проверены локально) |
