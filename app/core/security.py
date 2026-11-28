@@ -1,8 +1,8 @@
 """Безопасность: хеширование паролей (Argon2id) и JWT.
 
-Покрытие OWASP Top 10 2021:
+Покрытие OWASP Top 10 2025:
 
-- **A02 Cryptographic Failures** — пароли хешируются Argon2id (memory-hard KDF),
+- **A04 Cryptographic Failures** — пароли хешируются Argon2id (memory-hard KDF),
   никогда не хранятся в открытом виде и не попадают в логи.
 - **A07 Identification and Authentication Failures** — JWT с коротким временем
   жизни, обязательными claims ``iss``/``aud``/``jti`` и проверкой типа токена.

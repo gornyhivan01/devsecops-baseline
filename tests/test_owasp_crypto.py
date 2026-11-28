@@ -1,4 +1,4 @@
-"""OWASP A02: Cryptographic Failures — Argon2id и проверка целостности JWT."""
+"""OWASP A04: Cryptographic Failures — Argon2id и проверка целостности JWT."""
 
 from __future__ import annotations
 

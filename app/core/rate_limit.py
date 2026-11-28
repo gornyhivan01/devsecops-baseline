@@ -1,8 +1,8 @@
 """Rate limiting через slowapi.
 
-Покрытие OWASP Top 10 2021:
+Покрытие OWASP Top 10 2025:
 
-- **A04 Insecure Design** и **A07 Identification and Authentication Failures** —
+- **A06 Insecure Design** и **A07 Authentication Failures** —
   ограничение частоты запросов к точкам входа (login/register) и API в целом
   снижает поверхность для брутфорса и credential stuffing.
 

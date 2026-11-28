@@ -1,6 +1,6 @@
 """Эндпоинты аутентификации.
 
-Rate limiting на login/register (A04/A07) — см. ``RATE_LIMIT_AUTH``.
+Rate limiting на login/register (A06/A07) — см. ``RATE_LIMIT_AUTH``.
 
 Внимание: без ``from __future__ import annotations`` — slowapi оборачивает
 эндпоинты в ``async_wrapper``, ``__globals__`` которого указывает на модуль
