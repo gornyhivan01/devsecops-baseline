@@ -66,8 +66,9 @@ waivers:
   `uv` закреплён на `0.13.1`.
 - Release gate поддерживает waivers и проверяет их срок.
 - Gitleaks: `.gitleaks.toml` разрешает публичный blocklist и синтетические
-  тестовые пароли; action обновлён до v3, PR-комментарии отключены
-  (используются summary и artifact).
+  тестовые пароли; сканирование запускается CLI в Docker (v8.30.1), SARIF
+  сохраняется в `reports/gitleaks.sarif`. Action не используется, чтобы явно
+  передавать `--config`.
 
 ## Локальный запуск
 
