@@ -20,6 +20,7 @@
 | ADR-009 | 2026-11-28 | Исключение по review на этапе разработки (текущие PR) | закрыто |
 | ADR-010 | 2026-11-28 | Required approvals = 0 на период разработки | действует |
 | ADR-011 | 2026-11-28 | P1 hardening: blocklist паролей, CSPRNG jti, запрет DEBUG в production | принято |
+| ADR-012 | 2026-11-28 | Data policy: классификация, retention, GDPR-маппинг | принято |
 
 ## ADR-001. Стек: FastAPI + async SQLAlchemy 2.0 + PostgreSQL
 
@@ -267,3 +268,29 @@ A-01 (нет проверки распространённых паролей, A
 `app/core/security.py`, `app/core/config.py`,
 `tests/test_common_passwords.py`, `tests/test_owasp_crypto.py`,
 `tests/test_production_mode.py`.
+
+## ADR-012. Data policy: классификация, retention, GDPR-маппинг
+
+**Контекст.** Для задачи 1.5 нужно описать, какие данные сервис собирает,
+зачем, где и сколько хранит, а также связать это с GDPR Art. 5, 25 и 32.
+Данные должны быть минимизированы, а сроки хранения — явными.
+
+**Решение.**
+
+- Введены четыре уровня: **Public / Internal / Confidential (PII) / Restricted**.
+- Классифицированы все поля `users`, `items`, `refresh_tokens`, `audit_log`,
+  application-логов, метрик, CI-артефактов, секретов и backup.
+- Retention: refresh-токены — expiry + 7 дней; audit_log — 180 дней;
+  application-логи — 30 дней; метрики — 30 дней; CI-артефакты — 14 дней;
+  backup — 30 дней; секреты — 90 дней/при компрометации.
+- Минимизация: только email и full_name; пароли и refresh-токены — в виде
+  хешей; нет аналитики, трекеров и внешних CDN; в тестах — синтетические данные.
+- Зафиксированы пробелы: D-01 (удаление аккаунта/DSR), D-02 (планировщик
+  retention), D-03 (encryption at rest/backup), D-04 (privacy notice/breach).
+
+**Последствия.** Политика описана в `docs/data-policy.md`; ASVS V14.1.1 и
+V14.1.2 закрыты, V14.2.7 остаётся частичным до появления планировщика retention.
+Автоматизация удаления и DSR вынесена в P1/P2 реестра рисков.
+
+**Ссылки.** [data-policy.md](data-policy.md), [ASVS](asvs-compliance.md),
+[risk-register.md](risk-register.md).
