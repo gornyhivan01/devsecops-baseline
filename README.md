@@ -205,7 +205,9 @@ Owners** вместе с минимум одним одобрением.
 | [`docs/handover.md`](docs/handover.md) | чек-лист приёмки, runbook, секреты, ограничения |
 | [`CONTRIBUTORS.md`](CONTRIBUTORS.md) | maintainers и порядок вклада |
 | [`SECURITY.md`](SECURITY.md) | как сообщить об уязвимости |
-| [`docs/presentation.md`](docs/presentation.md) | план презентации 15–20 минут |
+| [`docs/defense-slides.md`](docs/defense-slides.md) | слайды защиты |
+| [`docs/defense-speech.md`](docs/defense-speech.md) | полный текст доклада |
+| [`docs/presentation.md`](docs/presentation.md) | тайминг и ссылки на материалы |
 | [`docs/demo-script.md`](docs/demo-script.md) | сценарий демонстрации |
 | [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows) | reusable security workflow `v1.0.0` |
 
@@ -501,9 +503,13 @@ uv run mypy app            # строгая проверка типов (strict)
 │   ├── demo-sast.md              # демо Bandit
 │   ├── demo-waiver.md            # демо waiver
 │   ├── defense-scenarios.md      # подробные сценарии защиты
+│   ├── defense-slides.md         # слайды для Marp
+│   ├── defense-slides.pdf        # слайды для показа
+│   ├── defense-slides.pptx       # редактируемые слайды
+│   ├── defense-speech.md         # текст доклада
 │   ├── handover.md               # чек-лист приёмки и runbook
 │   ├── manual-security-testing.md # WSTG-отчёт
-│   ├── presentation.md           # план презентации
+│   ├── presentation.md           # тайминг и ссылки на доклад
 │   ├── risk-register.md          # реестр рисков и приоритеты
 │   ├── reusable-workflow.md      # workflow_call для других сервисов
 │   ├── supply-chain.md           # GHCR, Cosign, provenance, SBOM

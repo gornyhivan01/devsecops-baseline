@@ -23,7 +23,7 @@
 | Retention | `.github/workflows/retention.yml` + `app/management/retention.py` |
 | Документация | `docs/` (архитектура, угрозы, ASVS, WSTG, data policy, риски, решения) |
 | Демо | `docs/demo-script.md` и `docs/demo-*.md` |
-| Презентация | `docs/presentation.md` |
+| Презентация | `docs/defense-slides.md`, `docs/defense-speech.md` |
 
 ## 2. Обязательные настройки GitHub
 
@@ -130,7 +130,7 @@ git push origin v0.1.0
 - [ ] GHCR pull работает (private — с авторизацией; public — только по решению).
 - [ ] Retention secrets настроены или cron на хосте.
 - [x] Демо проверены, `docs/demo-script.md` актуален.
-- [x] Презентация `docs/presentation.md` готова.
+- [x] Слайды и текст доклада готовы: `docs/defense-slides.md`, `docs/defense-speech.md`.
 - [ ] После сдачи visibility переключена в **private** (C.10, ADR-019), публичное зеркало — отдельно.
 - [ ] Остаточные риски и gap A-07 приняты владельцем.
 
