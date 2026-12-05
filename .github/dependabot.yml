@@ -16,3 +16,10 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "docker"
+    ignore:
+      # asyncpg 0.30.0 не публикует manylinux-колёса для Python 3.14 и 3.15,
+      # поэтому минорный переход базового образа ломает сборку в Dockerfile.
+      # Patch- и digest-обновления в пределах 3.12 продолжают приходить.
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-minor"
