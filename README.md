@@ -207,7 +207,7 @@ Owners** вместе с минимум одним одобрением.
 | [`SECURITY.md`](SECURITY.md) | как сообщить об уязвимости |
 | [`docs/presentation.md`](docs/presentation.md) | план презентации 15–20 минут |
 | [`docs/demo-script.md`](docs/demo-script.md) | сценарий демонстрации |
-| [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows) | reusable security workflow `v1.0.0` |
+| [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows) | reusable security workflow `v1.0.1` |
 
 Перед передачей вручную применяются настройки GitHub: `Required approvals=1`,
 Code Owners review, обязательный `scan`. До сдачи репозиторий остаётся
@@ -512,6 +512,7 @@ uv run mypy app            # строгая проверка типов (strict)
 │   └── owasp-top10.md            # соответствие OWASP Top 10 2025
 ├── security/
 │   ├── check_pinning.py          # запрет тегов вместо SHA/digest
+│   ├── check_reusable_ref.py     # uses и workflow-ref — один commit
 │   ├── release_gate.py           # fail-closed gate + waivers
 │   └── render_reports.py         # HTML/Markdown из security-reports.zip
 ├── security-waivers.yaml         # исключения с owner/expiry

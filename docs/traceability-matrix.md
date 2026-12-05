@@ -50,7 +50,7 @@
 | E-2 Access-токен деактивированного | V7.4.2, V8.3.2 | `is_active` на каждом запросе; удаление аккаунта | `tests/test_owasp_auth.py::test_deactivated_user_access_token_rejected`, `tests/test_dsr.py` | ✅ |
 | E-3 Компрометация admin-аккаунта | V6.3.1, V6.3.3 | Argon2id, rate limit; MFA/аудита нет | `tests/test_owasp_auth.py` | 🟡 |
 | SC-1 Уязвимая/вредоносная зависимость | V15.1.2 | `uv.lock`, pip-audit, SBOM, gate | `tests/test_release_gate.py` | ✅ |
-| SC-2 Подмена CI-action/образа | V15.1.2 | SHA/digest pinning, Dependabot, `security/check_pinning.py` | `security/check_pinning.py`; `scan` | ✅ |
+| SC-2 Подмена CI-action/образа | V15.1.2 | SHA/digest pinning, Dependabot, `security/check_pinning.py`, синхронный `workflow-ref` | `security/check_pinning.py`, `security/check_reusable_ref.py`; `scan` | ✅ |
 | SC-3 Секрет в истории git | V16.2.5, V15.1.2 | Gitleaks с `fetch-depth: 0` | — (проверяется пайплайном) | 🟡 |
 
 ## 3. Пробелы
@@ -58,7 +58,7 @@
 | Угроза | Чего не хватает | План | Приоритет |
 |---|---|---|---|
 | T-5 | Контроль доступа к БД и аудит изменений | Отдельный DBA-доступ, шифрование at rest, аудит БД | P2 |
-| SC-2 | Pinning actions по SHA и базового образа по digest | Выполнено: SHA/digest + Dependabot + `check_pinning.py` | ✅ |
+| SC-2 | Pinning actions по SHA и базового образа по digest | Выполнено: SHA/digest + Dependabot + `check_pinning.py` + `check_reusable_ref.py` | ✅ |
 
 ## 4. Частичные покрытия
 

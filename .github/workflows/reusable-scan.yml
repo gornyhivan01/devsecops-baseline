@@ -15,10 +15,11 @@ concurrency:
 
 jobs:
   reusable-scan:
-    uses: gornyhivan01/devsecops-workflows/.github/workflows/reusable-security.yml@1e6a32eca427a85428e781cb05028b076ea1c4d0 # v1.0.0
+    uses: gornyhivan01/devsecops-workflows/.github/workflows/reusable-security.yml@1139bbfedc430c73fe37116e2921baa65ba2fd09 # v1.0.1
     with:
       python-version: "3.12"
       app-path: app
       dockerfile: Dockerfile
       waivers-file: security-waivers.yaml
-      workflow-ref: v1.0.0
+      # Тот же commit, что и в uses: workflow и release_gate.py одной версии.
+      workflow-ref: 1139bbfedc430c73fe37116e2921baa65ba2fd09

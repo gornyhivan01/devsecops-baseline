@@ -29,6 +29,7 @@
 | ADR-018 | 2026-11-28 | Handover: approvals=1, private visibility, Code Owners | принято; visibility изменена ADR-019 |
 | ADR-019 | 2026-11-28 | Public visibility до сдачи, private после | принято |
 | ADR-020 | 2026-11-28 | Pinning actions/образов, Dependabot и скан release-digest | принято |
+| ADR-021 | 2026-12-05 | Единый commit SHA для reusable workflow и gate-скриптов | принято |
 
 ## ADR-001. Стек: FastAPI + async SQLAlchemy 2.0 + PostgreSQL
 
@@ -430,6 +431,8 @@ GitHub App. Для fork PR нужны отдельные ограничения 
 который вызывает reusable pipeline на каждом PR и создаёт артефакты в
 `devsecops-baseline`.
 
+**Обновление (2026-12-05).** Выпущен `v1.0.1`; см. ADR-021.
+
 **Статус.** Выполнено 2026-11-28; P-04 закрыт.
 
 **Ссылки.** [devsecops-workflows](https://github.com/gornyhivan01/devsecops-workflows),
@@ -562,3 +565,32 @@ Docker-образов добавлено исключение минорных �
 **Ссылки.** [supply-chain.md](supply-chain.md),
 [README-SECURITY.md](../README-SECURITY.md), `security/check_pinning.py`,
 `.github/dependabot.yml`, `.github/workflows/release.yml`.
+
+## ADR-021. Единый commit SHA для reusable workflow и gate-скриптов
+
+**Контекст.** Reusable workflow подключается двумя ссылками. `uses:` задаёт
+файл `.github/workflows/reusable-security.yml`, а вход `workflow-ref` — commit,
+из которого checkout-ятся `release_gate.py`, `.gitleaks.toml` и
+`render_reports.py`. Dependabot обновляет `uses:`, но не строку `workflow-ref`.
+Если поправить только одну ссылку, workflow и gate-скрипты окажутся из разных
+ревизий: новый YAML вызовет старый gate или наоборот.
+
+**Решение.**
+
+1. Для production обе ссылки указывают на один 40-символьный commit SHA.
+2. `security/check_reusable_ref.py` в job `scan` падает, если ref не является
+   полным SHA или значения различаются.
+3. Версия `v1.0.1` закрепляет внутренние actions reusable workflow по SHA,
+   Gitleaks — по digest, а `workflow-ref` по умолчанию указывает на `v1.0.1`.
+
+**Последствия.** Обновление reusable pipeline — это два изменения в одном PR:
+`uses:` и `workflow-ref`. Ошибка обнаруживается на PR, а не в release.
+Dependabot может подготовить PR с новым `uses:`; строку `workflow-ref` нужно
+поправить в том же PR. Тег `v1.0.0` остаётся неизменным, но не рекомендуется для
+production: его внутренние actions использовали mutable-теги.
+
+**Статус.** Принято 2026-12-05.
+
+**Ссылки.** [reusable-workflow.md](reusable-workflow.md),
+[../.github/workflows/reusable-scan.yml](../.github/workflows/reusable-scan.yml),
+[../security/check_reusable_ref.py](../security/check_reusable_ref.py).
