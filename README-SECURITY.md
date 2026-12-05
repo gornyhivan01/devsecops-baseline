@@ -20,6 +20,9 @@
   обновления actions приходят одним сгруппированным PR, а минорные переходы
   Python-образа игнорируются до появления колёс `asyncpg` под 3.14/3.15;
 - `security/check_pinning.py` падает, если кто-то вернул тег вместо SHA/digest;
+- `security/check_reusable_ref.py` падает, если `uses:` и `workflow-ref` в
+  `reusable-scan.yml` указывают на разные коммиты: workflow и gate-скрипты
+  должны быть одной версии;
 - `release.yml` сканирует **тот же digest**, который публикуется в GHCR, и
   запускает `release_gate.py --only-trivy` до подписи Cosign.
 
@@ -48,7 +51,7 @@
 2. Выбрать один из workflow:
    - **Security Baseline** (`security.yml`) — собственный pipeline baseline;
    - **Reusable Security Scan** (`reusable-scan.yml`) — вызов
-     `devsecops-workflows@v1.0.0`.
+     `devsecops-workflows@v1.0.1`.
 3. Открыть нужный run — PR или push в `main`.
 4. Внизу страницы run скачать артефакт **`security-reports-<run_id>`**.
 5. В архиве:
@@ -188,11 +191,11 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
 - `.github/workflows/release.yml` — GHCR publish, Cosign keyless, build
   provenance и SBOM attestation. Первый прогон — после тега `v*`.
 - [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows) —
-  reusable `workflow_call` для Python-сервисов, версия `v1.0.0`; политика и
+  reusable `workflow_call` для Python-сервисов, версия `v1.0.1`; политика и
   waivers остаются в вызывающем репозитории.
 - `.github/workflows/reusable-scan.yml` — демонстрация реального вызова:
   запускается на каждом PR и push в `main`, выполняет
-  `devsecops-workflows@v1.0.0` и выгружает **свои** артефакты в
+  `devsecops-workflows@v1.0.1` и выгружает **свои** артефакты в
   `devsecops-baseline`.
 - Подробности: [docs/supply-chain.md](docs/supply-chain.md),
   [docs/reusable-workflow.md](docs/reusable-workflow.md).
@@ -207,7 +210,7 @@ uv run --no-project --with pyyaml python security/release_gate.py reports \
    переключить в **private** (C.10) — ручной шаг.
 5. Reusable workflow вынесен в
    [`devsecops-workflows`](https://github.com/gornyhivan01/devsecops-workflows),
-   тег `v1.0.0` — ✅.
+   тег `v1.0.1` — ✅.
 6. Pinning actions по SHA, Docker-образов по digest и Dependabot —
    ✅ (R-07 закрыт).
 7. Перед handover вернуть `Required approvals = 1` и включить Code Owners

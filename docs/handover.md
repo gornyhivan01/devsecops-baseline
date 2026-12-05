@@ -17,7 +17,7 @@
 | Образ | `ghcr.io/gornyhivan01/devsecops-baseline:v0.1.0` (после tag) |
 | CI | `.github/workflows/ci.yml` |
 | Security pipeline | `.github/workflows/security.yml` |
-| Reusable pipeline | `gornyhivan01/devsecops-workflows@v1.0.0` |
+| Reusable pipeline | `gornyhivan01/devsecops-workflows@v1.0.1` |
 | Демонстрация вызова | `.github/workflows/reusable-scan.yml` |
 | Release/supply chain | `.github/workflows/release.yml` |
 | Retention | `.github/workflows/retention.yml` + `app/management/retention.py` |
@@ -117,8 +117,10 @@ git push origin v0.1.0
   Dependabot;
 - нет SIEM/алертов и внешнего сбора логов (R-13/D-02);
 - release workflow требует первого прогона на теге;
-- reusable workflow вынесен в `devsecops-workflows@v1.0.0`; поддержка monorepo
-  и других стеков — вне scope.
+- reusable workflow вынесен в `devsecops-workflows@v1.0.1`; `uses:` и
+  `workflow-ref` закреплены на одном commit SHA и проверяются
+  `security/check_reusable_ref.py`; поддержка monorepo и других стеков — вне
+  scope.
 
 ## 6. Чек-лист приёмки
 
