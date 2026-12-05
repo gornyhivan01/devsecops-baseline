@@ -5,10 +5,19 @@
 
 ## Статус
 
-Смержено в `main` (PR #6). CI job `scan` — success, release gate вернул
-`SECURITY GATE: PASSED` ([run 46144212044](https://github.com/gornyhivan01/devsecops-baseline/actions/runs/46144212044)).
-Временное исключение по обязательному review при мерже PR #6 зафиксировано в
-[`docs/decision-log.md`](docs/decision-log.md) (ADR-006).
+По состоянию на 2026-12-05 `main` зелёный:
+
+- `CI` — success
+  ([run 47543782829](https://github.com/gornyhivan01/devsecops-baseline/actions/runs/47543782829));
+- `Security Baseline`: job `scan` — success, release gate вернул
+  `SECURITY GATE: PASSED`
+  ([run 47543782822](https://github.com/gornyhivan01/devsecops-baseline/actions/runs/47543782822));
+- `Reusable Security Scan` с `devsecops-workflows@v1.0.1` — success, артефакт
+  `security-reports-47543783076`
+  ([run 47543783076](https://github.com/gornyhivan01/devsecops-baseline/actions/runs/47543783076)).
+
+Историческое исключение по обязательному review при мерже PR #6 зафиксировано
+в [`docs/decision-log.md`](docs/decision-log.md) (ADR-006).
 
 ## Pinning и обновления
 
