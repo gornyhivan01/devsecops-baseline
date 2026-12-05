@@ -16,7 +16,9 @@
 - Docker-образы закреплены по `@sha256` digest:
   `python:3.12-slim`, `ghcr.io/astral-sh/uv:0.13.1`,
   `postgres:16-alpine`, `ghcr.io/gitleaks/gitleaks:v8.30.1`;
-- `.github/dependabot.yml` обновляет actions и Docker-образы еженедельно;
+- `.github/dependabot.yml` раз в месяц обновляет actions и Docker-образы;
+  обновления actions приходят одним сгруппированным PR, а минорные переходы
+  Python-образа игнорируются до появления колёс `asyncpg` под 3.14/3.15;
 - `security/check_pinning.py` падает, если кто-то вернул тег вместо SHA/digest;
 - `release.yml` сканирует **тот же digest**, который публикуется в GHCR, и
   запускает `release_gate.py --only-trivy` до подписи Cosign.
